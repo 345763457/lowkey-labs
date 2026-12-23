@@ -54,4 +54,6 @@ node --test games/overhead/engine.test.cjs
 
 Autonomous-agent full Zone Control matches completed on all three arenas: Switchyard (Mint 100–64, 79.6 s), Atrium (Mint 100–81, 96.2 s), Crosslink (Amber 100–47, 93.2 s), using seed 13 and 120 s rounds. These are sample deterministic test matches, not a statistical estimate of balance.
 
+**Desktop Chrome smoke test (December 23, 2026):** deployed GitHub Pages build passed start, WASD movement, mouse aiming and pulse, dash cooldown, successful player tag, agent disconnect and rejoin, live scoreboard and relay relocation, pause/resume, help, complete Zone Control match (Amber 100–0 after 47 s while the player was mostly idle), results and review, mode/arena/difficulty selection for Pulse Match and Practice, and settings persistence after reload. No game-origin warnings or errors were observed.
+
 Scope: local single-player game with autonomous bots; no online multiplayer or server leaderboard. Responsive touch controls are implemented; actual mobile device testing is pending. The initial game rules, design, code and tests were generated with AI assistance for the LOWKEY LABS learning portfolio.

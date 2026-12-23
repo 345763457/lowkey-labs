@@ -1,2 +1,62 @@
-# lowkey-labs
-Game development portfolio — browser games, AI experiments, and development logs.
+# LOWKEY LABS
+
+**Small games. Big systems.**
+
+A browser-first game development portfolio exploring game mechanics, physics, algorithms, simulation, and autonomous agents.
+
+## Current build
+
+**v0.1 — Portfolio foundation** (December 23, 2026)
+
+- A responsive English-language project hub with a development journal.
+- An interactive Pathfinding Visualizer using BFS, DFS, Dijkstra and A*.
+- Six game concepts and three additional AI experiments documented below. Game demos are not released yet.
+
+## Games
+
+| Project | Focus | Status |
+| --- | --- | --- |
+| Triad Chess | Three-player board game and computer opponents | Planned |
+| Overhead | Top-down tactical arcade and agent navigation | Planned |
+| Collision | Physics, momentum and arcade gameplay | Planned |
+| Gridlock | Grid-based strategic puzzles | Planned |
+| Microstate | City-management and economic simulation | Planned |
+| Neural Arena | Comparing autonomous agents | Planned |
+
+## AI experiments
+
+| Project | Status |
+| --- | --- |
+| Pathfinding Visualizer | Interactive prototype |
+| AI Chess Bot | Planned |
+| Neural Network Playground | Planned |
+| Adaptive Game AI | Planned |
+
+### Run locally
+
+Download or clone this repository and open **index.html** in a modern browser. No packages, API keys, or backend are needed. Alternatively, from this directory run **python -m http.server 8000** and open http://localhost:8000.
+
+### Pathfinding experiment
+
+The visualizer uses a 14 × 9 grid with four-neighbour movement and uniform edge costs. Toggle walls, select an algorithm, and run a search. The result reports the path length and number of explored cells. Start and goal positions are fixed in this first version. A* uses Manhattan distance; Dijkstra, BFS and A* should agree on optimal path length; DFS does not guarantee an optimal route.
+
+## Architecture
+
+- **index.html** — responsive portfolio, project data, CSS concept art, and a dependency-free JavaScript experiment.
+- Future game builds will live under games/.
+- Future experiments will live under experiments/.
+
+## Roadmap
+
+1. Publish the portfolio foundation via GitHub Pages.
+2. Build small playable prototypes and add automated tests for game rules.
+3. Document architecture, controls, screenshots, known limitations, and testing for every game.
+4. Release improved versions with meaningful Git commits and changelogs.
+
+## Development and AI transparency
+
+The initial portfolio page, visualizer implementation, and draft documentation were prepared with AI assistance. This repository is a learning project: future changes should document human design decisions, testing, contributions, and AI-assisted work accurately. Concept illustrations are not screenshots of finished games.
+
+## License
+
+No open-source license has been selected yet.

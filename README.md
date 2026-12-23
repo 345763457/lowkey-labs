@@ -8,11 +8,12 @@ A browser-first game development portfolio exploring game mechanics, physics, al
 
 ## Current build
 
-**v0.1 — Portfolio foundation** (December 23, 2026)
+**Portfolio + Collision — playable release** (December 23, 2026)
 
 - A responsive English-language project hub with a development journal.
 - An interactive Pathfinding Visualizer using BFS, DFS, Dijkstra and A*.
-- Six game concepts and three additional AI experiments documented below. Game demos are not released yet.
+- **[Collision](https://345763457.github.io/lowkey-labs/games/collision/)** — complete playable physics arcade with three arenas, AI, local duel and practice.
+- Five additional game concepts and three additional AI experiments are planned.
 
 ## Games
 
@@ -20,7 +21,7 @@ A browser-first game development portfolio exploring game mechanics, physics, al
 | --- | --- | --- |
 | Triad Chess | Three-player board game and computer opponents | Planned |
 | Overhead | Top-down tactical arcade and agent navigation | Planned |
-| Collision | Physics, momentum and arcade gameplay | Planned |
+| [Collision](games/collision/) | Physics, momentum and arcade gameplay | [Playable](https://345763457.github.io/lowkey-labs/games/collision/) |
 | Gridlock | Grid-based strategic puzzles | Planned |
 | Microstate | City-management and economic simulation | Planned |
 | Neural Arena | Comparing autonomous agents | Planned |
@@ -37,6 +38,12 @@ A browser-first game development portfolio exploring game mechanics, physics, al
 ### Run locally
 
 Download or clone this repository and open **index.html** in a modern browser. No packages, API keys, or backend are needed. Alternatively, from this directory run **python -m http.server 8000** and open http://localhost:8000.
+
+### Collision
+
+[Play now](https://345763457.github.io/lowkey-labs/games/collision/) · [Rules, architecture and test instructions](games/collision/README.md).
+
+Original turn-based disc arcade featuring deterministic 120 Hz physics and a search-based AI opponent. Twelve automated engine tests pass, and computer-vs-computer matches completed on all three arenas. Run `node --test games/collision/engine.test.cjs` to reproduce the engine tests.
 
 ### Pathfinding experiment
 
@@ -61,7 +68,7 @@ Known limitations: fixed start/goal, uniform movement cost, instantaneous rather
 ## Architecture
 
 - **index.html** — responsive portfolio, project data, CSS concept art, and a dependency-free JavaScript experiment.
-- Future game builds will live under games/.
+- **games/collision/** — game, physics engine, AI worker, tests and documentation. Future games will live under games/.
 - Future experiments will live under experiments/.
 
 ## Roadmap
@@ -73,7 +80,7 @@ Known limitations: fixed start/goal, uniform movement cost, instantaneous rather
 
 ## Development and AI transparency
 
-The initial portfolio page, visualizer implementation, and draft documentation were prepared with AI assistance. This repository is a learning project: future changes should document human design decisions, testing, contributions, and AI-assisted work accurately. Concept illustrations are not screenshots of finished games.
+The initial portfolio page, visualizer, Collision implementation, automated engine tests and draft documentation were prepared with AI assistance. This repository is a learning project: future changes should document human design decisions, testing, contributions, and AI-assisted work accurately. Concept illustrations are not screenshots of finished games.
 
 ## License
 

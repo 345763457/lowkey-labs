@@ -45,6 +45,10 @@ Download or clone this repository and open **index.html** in a modern browser. N
 
 Original turn-based disc arcade featuring deterministic 120 Hz physics and a search-based AI opponent. Twelve automated engine tests pass, and computer-vs-computer matches completed on all three arenas. Run `node --test games/collision/engine.test.cjs` to reproduce the engine tests.
 
+![Collision gameplay on the Baseline arena](collision-gameplay.jpg)
+
+**Desktop Chrome smoke test (December 23, 2026):** live GitHub Pages build passed pointer-drag and button shots, AI response and scoring, completed-turn checkpoint restoration, all three arenas, all three modes, help, pause/resume, a full match (Hard AI won 3–0 after six shots), and rematch reset. Native phone testing is still pending. No game-origin console errors were observed during these checks.
+
 ### Pathfinding experiment
 
 The visualizer uses a 14 × 9 grid with four-neighbour movement and uniform edge costs. Toggle walls, select an algorithm, and run a search. The result reports the path length and number of explored cells. Start and goal positions are fixed in this first version. A* uses Manhattan distance; Dijkstra, BFS and A* should agree on optimal path length; DFS does not guarantee an optimal route.

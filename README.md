@@ -8,19 +8,20 @@ A browser-first game development portfolio exploring game mechanics, physics, al
 
 ## Current build
 
-**Portfolio + Collision — playable release** (December 23, 2026)
+**Portfolio + Collision + Overhead — playable releases** (December 23, 2026)
 
 - A responsive English-language project hub with a development journal.
 - An interactive Pathfinding Visualizer using BFS, DFS, Dijkstra and A*.
 - **[Collision](https://345763457.github.io/lowkey-labs/games/collision/)** — complete playable physics arcade with three arenas, AI, local duel and practice.
-- Five additional game concepts and three additional AI experiments are planned.
+- **[Overhead](https://345763457.github.io/lowkey-labs/games/overhead/)** — complete real-time arena strategy with autonomous teams, three modes and three arenas.
+- Four additional game concepts and three additional AI experiments are planned.
 
 ## Games
 
 | Project | Focus | Status |
 | --- | --- | --- |
 | Triad Chess | Three-player board game and computer opponents | Planned |
-| Overhead | Top-down tactical arcade and agent navigation | Planned |
+| [Overhead](games/overhead/) | Top-down tactical arcade and agent navigation | [Playable](https://345763457.github.io/lowkey-labs/games/overhead/) |
 | [Collision](games/collision/) | Physics, momentum and arcade gameplay | [Playable](https://345763457.github.io/lowkey-labs/games/collision/) |
 | Gridlock | Grid-based strategic puzzles | Planned |
 | Microstate | City-management and economic simulation | Planned |
@@ -38,6 +39,16 @@ A browser-first game development portfolio exploring game mechanics, physics, al
 ### Run locally
 
 Download or clone this repository and open **index.html** in a modern browser. No packages, API keys, or backend are needed. Alternatively, from this directory run **python -m http.server 8000** and open http://localhost:8000.
+
+### Overhead
+
+[Play now](https://345763457.github.io/lowkey-labs/games/overhead/) · [Rules, architecture and test instructions](games/overhead/README.md).
+
+Original real-time arena simulation featuring 60 Hz simulation, autonomous agents using A* routing, capture relays, three modes and three difficulty settings. Thirteen automated engine tests pass, and autonomous agent matches completed on all three arenas. Run `node --test games/overhead/engine.test.cjs` to reproduce the tests.
+
+![Overhead gameplay on the Switchyard arena](overhead-gameplay.jpg)
+
+**Desktop Chrome smoke test:** live movement, pulse and dash, successful tag, automatic rejoin, autonomous agent scoring, relay rotation, complete Zone Control match (Amber 100–0), results/review, pause and help, all three arenas and modes, AI difficulty selection, and preference persistence verified. Native phone testing pending.
 
 ### Collision
 
@@ -73,6 +84,7 @@ Known limitations: fixed start/goal, uniform movement cost, instantaneous rather
 
 - **index.html** — responsive portfolio, project data, CSS concept art, and a dependency-free JavaScript experiment.
 - **games/collision/** — game, physics engine, AI worker, tests and documentation. Future games will live under games/.
+- **games/overhead/** — arena simulation, agent pathfinding, Canvas UI, engine tests and documentation.
 - Future experiments will live under experiments/.
 
 ## Roadmap
@@ -84,7 +96,7 @@ Known limitations: fixed start/goal, uniform movement cost, instantaneous rather
 
 ## Development and AI transparency
 
-The initial portfolio page, visualizer, Collision implementation, automated engine tests and draft documentation were prepared with AI assistance. This repository is a learning project: future changes should document human design decisions, testing, contributions, and AI-assisted work accurately. Concept illustrations are not screenshots of finished games.
+The initial portfolio page, visualizer, Collision and Overhead implementations, automated engine tests and draft documentation were prepared with AI assistance. This repository is a learning project: future changes should document human design decisions, testing, contributions, and AI-assisted work accurately. Concept illustrations are not screenshots of finished games.
 
 ## License
 

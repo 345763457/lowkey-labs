@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101813">
+  <meta name="description" content="Collision — an original turn-based kinetic strategy game by LOWKEY LABS. Aim, bank, and score with real disc physics.">
+  <title>COLLISION — LOWKEY LABS</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="engine.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="studio" href="../../index.html" aria-label="Back to LOWKEY LABS"><span class="brand-mark">L</span><span class="studio-name">LOWKEY LABS</span></a>
+      <span class="brand-divider"></span><span class="wordmark">COLLISION<span class="word-dot">.</span></span>
+      <div class="top-tools"><button id="soundButton" class="icon-btn" type="button" title="Toggle sound" aria-label="Toggle sound" aria-pressed="true"><span id="soundGlyph">◖))</span><span class="tool-label">Sound</span></button><button id="helpButton" class="icon-btn" type="button" aria-label="How to play"><span class="question-icon">?</span><span class="tool-label">How to play</span></button><button id="newButton" class="primary small" type="button">New match <span>+</span></button></div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="match-head" aria-label="Match overview">
+      <div class="match-name"><p class="eyebrow">Kinetic strategy</p><h1>COLLISION<span>.</span></h1><p id="matchFormat">Solo vs computer · Baseline</p></div>
+      <div class="scoreboard" aria-label="Scoreboard">
+        <div class="team-score mint" id="mintScoreBox"><div class="team-label"><span class="team-dot"></span><span id="mintName">YOU</span></div><strong id="mintScore">0</strong><span class="goal-label">MINT</span></div>
+        <div class="score-center"><span id="targetLabel">FIRST TO 5</span><span class="score-dash">:</span><span id="roundLabel">TURN 01 / 24</span></div>
+        <div class="team-score amber" id="amberScoreBox"><div class="team-label"><span class="team-dot"></span><span id="amberName">COMPUTER</span></div><strong id="amberScore">0</strong><span class="goal-label">AMBER</span></div>
+      </div>
+      <div class="turn-prompt"><span class="turn-lamp" id="turnLamp"></span><div><strong id="turnLabel" aria-live="polite">YOUR TURN</strong><span id="turnHint">Select a striker and aim.</span></div></div>
+    </section>
+    <div class="game-layout">
+      <section class="play-area" aria-label="Playing field">
+        <div class="arena-top"><div><span class="arena-index" id="arenaNumber">01</span> <strong id="arenaName">Baseline</strong><span class="arena-sep"> / </span><span id="arenaDescription">Open lanes</span></div><span class="arena-rules"><i class="core-icon"></i> WHITE CORES ONLY SCORE</span></div>
+        <div class="board-frame" id="boardFrame">
+          <canvas id="board" width="960" height="540" tabindex="0" aria-label="Collision playing field. Use the striker and shooting controls to make a shot."></canvas>
+          <div class="board-toast" id="boardToast" role="status" aria-live="polite" hidden></div>
+          <div class="board-state" id="boardState" hidden><span class="state-spinner"></span><span id="boardStateText">Thinking</span></div>
+        </div>
+        <div class="arena-bottom"><div class="legend"><span><i class="legend-dot mint-dot"></i> Mint strikers</span><span><i class="legend-dot amber-dot"></i> Amber strikers</span><span><i class="legend-core"></i> Neutral cores</span><span><i class="legend-wall"></i> Reflector</span></div><button id="pauseButton" class="text-btn" type="button">Ⅱ Pause</button></div>
+        <div class="tip-strip"><span class="tip-icon">↖</span><span><strong>Pull back to shoot.</strong> Drag from one of your discs in the opposite direction of the shot, then release. You can also use the controls on the right.</span></div>
+      </section>
+      <aside class="side-panel" aria-label="Match controls">
+        <section class="panel shot-panel">
+          <div class="panel-head"><h2>Shot control</h2><span id="sideTurn" class="team-tag mint-tag">MINT</span></div>
+          <p id="controlHint" class="muted">Choose one of your three strikers.</p>
+          <div id="strikerButtons" class="striker-buttons" role="group" aria-label="Choose striker">
+            <button type="button" data-slot="0" class="striker-btn"><span class="striker-mini">1</span></button><button type="button" data-slot="1" class="striker-btn active" aria-pressed="true"><span class="striker-mini">2</span></button><button type="button" data-slot="2" class="striker-btn"><span class="striker-mini">3</span></button>
+          </div>
+          <label class="range-label" for="powerRange"><span>Power</span><output id="powerValue">72%</output></label><input id="powerRange" type="range" min="5" max="100" value="72" step="1" aria-label="Shot power">
+          <div class="power-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <label class="range-label" for="angleRange"><span>Direction</span><output id="angleValue">0°</output></label><input id="angleRange" type="range" min="0" max="359" value="0" step="1" aria-label="Shot direction (degrees)">
+          <div class="direction-labels"><span>→ 0°</span><span>↓ 90°</span><span>← 180°</span><span>↑ 270°</span></div>
+          <button id="launchButton" class="primary launch" type="button">Launch shot <span>↗</span></button>
+          <label class="switch-label"><span>Trajectory guide</span><input id="guideToggle" type="checkbox" checked><span class="switch-visual"></span></label>
+        </section>
+        <section class="panel telemetry"><div class="panel-head"><h2>Match data</h2><span class="live-dot"><i></i> LIVE</span></div>
+          <div class="data-row"><span>Shots taken</span><strong id="shotStat">0 / 0</strong></div><div class="data-row"><span>Goals this shot</span><strong id="goalStat">—</strong></div><div class="data-row"><span>Top speed</span><strong id="speedStat">0 px/s</strong></div><div class="data-row"><span>Format</span><strong id="formatStat">Normal AI</strong></div>
+          <div class="shortcut-row"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><span>select</span><kbd>←</kbd><kbd>→</kbd><span>aim</span><kbd>Space</kbd><span>shoot</span></div>
+        </section>
+      </aside>
+    </div>
+    <section class="event-section" aria-labelledby="eventsTitle"><div class="panel-head"><h2 id="eventsTitle">Turn history</h2><span class="muted" id="saveStatus">Saved after each turn</span></div><div class="history-list" id="historyList"><p class="empty-log">The arena is ready. Make the opening shot.</p></div></section>
+    <footer><span>COLLISION · LOWKEY LABS</span><a href="../../index.html">Portfolio ↗</a><a href="https://github.com/345763457/lowkey-labs/tree/main/games/collision">Source code ↗</a></footer>
+  </main>
+  <dialog id="setupDialog" class="modal" aria-labelledby="setupTitle"><form id="setupForm">
+    <div class="modal-header"><div><p class="eyebrow">Match setup</p><h2 id="setupTitle">Choose your game.</h2></div><button class="close-modal" id="setupClose" type="button" aria-label="Close setup">×</button></div>
+    <fieldset><legend>Game mode</legend><div class="option-grid mode-grid"><label class="option-card"><input type="radio" name="mode" value="ai" checked><span><b>Solo vs AI</b><small>Play the computer.</small></span></label><label class="option-card"><input type="radio" name="mode" value="local"><span><b>Local duel</b><small>Two players, one screen.</small></span></label><label class="option-card"><input type="radio" name="mode" value="practice"><span><b>Practice</b><small>Train freely, no turn limit.</small></span></label></div></fieldset>
+    <fieldset id="difficultyField"><legend>AI difficulty</legend><div class="segmented"><label><input type="radio" name="difficulty" value="easy"><span>Easy</span></label><label><input type="radio" name="difficulty" value="normal" checked><span>Normal</span></label><label><input type="radio" name="difficulty" value="hard"><span>Hard</span></label></div></fieldset>
+    <fieldset><legend>Arena</legend><div class="option-grid arena-grid"><label class="option-card arena-option"><input type="radio" name="arena" value="baseline" checked><span><span class="mini-arena mini-base"><i></i></span><b>Baseline</b><small>Open lanes</small></span></label><label class="option-card arena-option"><input type="radio" name="arena" value="relay"><span><span class="mini-arena mini-relay"><i></i><i></i></span><b>Relay</b><small>Two reflectors</small></span></label><label class="option-card arena-option"><input type="radio" name="arena" value="orbit"><span><span class="mini-arena mini-orbit"><i></i><i></i><i></i><i></i></span><b>Orbit</b><small>Four reflectors</small></span></label></div></fieldset>
+    <fieldset id="targetField"><legend>Points to win</legend><div class="segmented"><label><input type="radio" name="target" value="3"><span>3 · Quick</span></label><label><input type="radio" name="target" value="5" checked><span>5 · Standard</span></label><label><input type="radio" name="target" value="7"><span>7 · Long</span></label></div></fieldset>
+    <div class="modal-actions"><button class="secondary" id="setupCancel" type="button">Cancel</button><button class="primary" type="submit">Start match <span>↗</span></button></div>
+  </form></dialog>
+  <dialog id="helpDialog" class="modal" aria-labelledby="helpTitle"><div class="modal-header"><div><p class="eyebrow">Field manual</p><h2 id="helpTitle">How to play</h2></div><button type="button" class="close-modal" id="helpClose" aria-label="Close help">×</button></div>
+    <div class="rules-visual"><div class="rule-disc mint-disc">2</div><span class="rule-arrow">·······→</span><div class="rule-disc white-disc"></div><span class="rule-arrow">→</span><div class="rule-goal">+1</div></div>
+    <ol class="rules"><li><strong>Choose a striker.</strong> Mint shoots toward the right-hand goal; Amber shoots toward the left.</li><li><strong>Aim and release.</strong> Pull back from your disc to set direction and power. Alternatively choose a striker, adjust the sliders, then launch.</li><li><strong>Score neutral cores.</strong> Only white discs can enter the scoring gates. Strikers rebound from every wall. Scored cores respawn after all discs stop.</li><li><strong>Take turns.</strong> Earn points for cores entering your goal, even if your opponent sends them there. First to the match target wins; after 24 shots the higher score wins, with tied matches continuing until broken.</li></ol><h3>Keyboard shortcuts</h3><div class="key-list"><span><kbd>1–3</kbd> Select striker</span><span><kbd>←</kbd><kbd>→</kbd> Adjust angle</span><span><kbd>↑</kbd><kbd>↓</kbd> Adjust power</span><span><kbd>Space</kbd> Launch</span><span><kbd>Esc</kbd> Pause / resume</span></div><div class="modal-actions"><button class="primary" id="helpDone" type="button">Back to arena</button></div></dialog>
+  <dialog id="pauseDialog" class="modal compact" aria-labelledby="pauseTitle"><div class="modal-header"><div><p class="eyebrow">Match paused</p><h2 id="pauseTitle">Take a breather.</h2></div></div><p class="muted">The current turn is preserved. You can resume immediately.</p><div class="modal-actions"><button class="secondary" id="pauseNew" type="button">New match</button><button class="primary" id="resumeButton" type="button">Resume play</button></div></dialog>
+  <dialog id="endDialog" class="modal compact" aria-labelledby="endTitle"><div class="modal-header"><div><p class="eyebrow">Match complete</p><h2 id="endTitle">Mint wins.</h2></div></div><div class="end-score"><strong id="endMint">0</strong><span>:</span><strong id="endAmber">0</strong></div><p id="endMessage" class="muted"></p><div class="end-stats"><div><span>Shots</span><b id="endShots">0</b></div><div><span>AI difficulty / mode</span><b id="endMode">Normal</b></div><div><span>Career wins</span><b id="careerWins">0</b></div></div><div class="modal-actions"><button class="secondary" id="resultReview" type="button">Review board</button><button class="primary" id="rematchButton" type="button">Rematch ↗</button></div></dialog>
+</body>
+</html>

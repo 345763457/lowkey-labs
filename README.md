@@ -4,6 +4,8 @@
 
 A browser-first game development portfolio exploring game mechanics, physics, algorithms, simulation, and autonomous agents.
 
+**[Open the live portfolio →](https://345763457.github.io/lowkey-labs/)**
+
 ## Current build
 
 **v0.1 — Portfolio foundation** (December 23, 2026)
@@ -40,6 +42,22 @@ Download or clone this repository and open **index.html** in a modern browser. N
 
 The visualizer uses a 14 × 9 grid with four-neighbour movement and uniform edge costs. Toggle walls, select an algorithm, and run a search. The result reports the path length and number of explored cells. Start and goal positions are fixed in this first version. A* uses Manhattan distance; Dijkstra, BFS and A* should agree on optimal path length; DFS does not guarantee an optimal route.
 
+### Manual smoke tests (December 23, 2026)
+
+Validated in the deployed GitHub Pages build in desktop Chrome.
+
+| Test | Result |
+| --- | --- |
+| A* on default map | 17 moves; 70 explored |
+| BFS on default map | 17 moves; 109 explored |
+| Dijkstra on default map | 17 moves; 109 explored |
+| DFS on default map | 53 moves; 60 explored |
+| Clear walls then run Dijkstra | 11 moves |
+| Surround start with walls | No path; 1 explored |
+| Reset board then run A* | Restored 17-move path |
+
+Known limitations: fixed start/goal, uniform movement cost, instantaneous rather than animated exploration, and no automated test suite yet. Mobile-specific testing remains pending.
+
 ## Architecture
 
 - **index.html** — responsive portfolio, project data, CSS concept art, and a dependency-free JavaScript experiment.
@@ -48,7 +66,7 @@ The visualizer uses a 14 × 9 grid with four-neighbour movement and uniform edge
 
 ## Roadmap
 
-1. Publish the portfolio foundation via GitHub Pages.
+1. ✅ Publish the portfolio foundation via GitHub Pages.
 2. Build small playable prototypes and add automated tests for game rules.
 3. Document architecture, controls, screenshots, known limitations, and testing for every game.
 4. Release improved versions with meaningful Git commits and changelogs.

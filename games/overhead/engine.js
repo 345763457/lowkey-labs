@@ -8,6 +8,12 @@ const MAPS={
   crosslink:{name:'Crosslink',desc:'Interlocking corridors · tight crossings',walls:[[178,140,130,38],[178,382,130,38],[652,140,130,38],[652,382,130,38],[322,70,40,142],[322,348,40,142],[598,70,40,142],[598,348,40,142],[440,175,80,40],[440,345,80,40],[178,252,95,56],[687,252,95,56]],nodes:[[480,280],[480,103],[480,457]],spawns:{mint:[[95,112],[95,280],[95,448]],amber:[[865,112],[865,280],[865,448]]}}
 };
 const DIFF={easy:{speed:138,think:.45,interval:.78,spread:.24,range:255,damage:19},normal:{speed:159,think:.29,interval:.53,spread:.14,range:305,damage:22},hard:{speed:182,think:.19,interval:.35,spread:.065,range:340,damage:25}};
+const FIGHTERS={
+ striker:{name:'Striker',role:'Rapid fire',glyph:'Ⅱ',ability:'Twin Pulse',description:'Two parallel pulses per trigger, using only one charge.',shield:100,damage:24,magazine:30,interval:.24,reload:1.55,speed:220,abilityCooldown:16,duration:5},
+ nova:{name:'Nova',role:'Area control',glyph:'◎',ability:'Pulse Charge',description:'Launch a delayed energy charge with a visible area of effect.',shield:90,damage:31,magazine:12,interval:.34,reload:1.65,speed:228,abilityCooldown:13,radius:84,range:245,fuse:.75,blastDamage:58},
+ bastion:{name:'Bastion',role:'Defender',glyph:'▰',ability:'Barrier',description:'Deploy temporary cover that blocks movement and incoming pulses.',shield:135,damage:25,magazine:18,interval:.31,reload:1.85,speed:190,abilityCooldown:15,duration:7,wallHealth:100}
+};
+const FIGHTER_IDS=Object.keys(FIGHTERS),stats=a=>FIGHTERS[a.fighter];
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),hyp=(x,y)=>Math.hypot(x,y),angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
 const finite=(v,f=0)=>Number.isFinite(v)?v:f;
 function rng(seed){let n=seed>>>0||1;return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};}
@@ -32,28 +38,50 @@ function findPath(map,grid,from,to){
     let x=current%grid.cols,y=Math.floor(current/grid.cols);for(let [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){let nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=grid.cols||ny>=grid.rows)continue;let i=ny*grid.cols+nx;if(!grid.pass[i]||seen[i])continue;if(dx&&dy&&(!grid.pass[y*grid.cols+nx]||!grid.pass[ny*grid.cols+x]))continue;let value=cost[current]+(dx&&dy?Math.SQRT2:1);if(value<cost[i]){cost[i]=value;prev[i]=current;open.push(i);}}
   }return [];
 }
-function createAgent(team,i,map,player,random){const p=map.spawns[team][i];return {id:(team==='mint'?'M':'A')+(i+1),team,role:i===0?'scout':i===1?'anchor':'rover',player,name:player?'YOU':(team==='mint'?['SABLE','VECTOR','KITE']:['EMBER','FLUX','ION'])[i],x:p[0],y:p[1],angle:team==='mint'?0:Math.PI,shield:100,energy:100,alive:true,invuln:1.0,respawn:0,cooldown:0,dash:0,dashCooldown:0,dashX:0,dashY:0,lastHit:-99,think:random()*.2,nextShot:.4+random()*.5,path:[],dest:null,target:null,tagged:0,tags:0,shots:0,hits:0,charge:0};}
+function createAgent(team,i,map,player,random,fighter){const f=FIGHTERS[fighter];const p=map.spawns[team][i];return {id:(team==='mint'?'M':'A')+(i+1),team,role:i===0?'scout':i===1?'anchor':'rover',player,name:player?'YOU':(team==='mint'?['SABLE','VECTOR','KITE']:['EMBER','FLUX','ION'])[i],x:p[0],y:p[1],angle:team==='mint'?0:Math.PI,fighter,shield:f.shield,energy:100,ammo:f.magazine,reloading:0,abilityCooldown:0,abilityActive:0,abilityUses:0,abilityHits:0,pulses:0,alive:true,invuln:1.0,respawn:0,cooldown:0,dash:0,dashCooldown:0,dashX:0,dashY:0,lastHit:-99,think:random()*.2,nextShot:.4+random()*.5,path:[],dest:null,target:null,tagged:0,tags:0,shots:0,hits:0,charge:0};}
 function create(options={}){
- const arena=MAPS[options.arena]?options.arena:'switchyard',mode=['control','pulse','practice'].includes(options.mode)?options.mode:'control',difficulty=DIFF[options.difficulty]?options.difficulty:'normal',map=MAPS[arena],random=rng(options.seed||Date.now()),timeLimit=[120,180,240].includes(+options.timeLimit)?+options.timeLimit:180;
- let agents=[];for(const team of TEAMS)for(let i=0;i<3;i++)agents.push(createAgent(team,i,map,team==='mint'&&i===1,random));
+ const arena=MAPS[options.arena]?options.arena:'switchyard',mode=['control','pulse','practice'].includes(options.mode)?options.mode:'control',difficulty=DIFF[options.difficulty]?options.difficulty:'normal',baseMap=MAPS[arena],map={...baseMap,walls:baseMap.walls.slice()},fighter=FIGHTERS[options.fighter]?options.fighter:'striker',random=rng(options.seed||Date.now()),timeLimit=[120,180,240].includes(+options.timeLimit)?+options.timeLimit:180;
+ let agents=[],others=FIGHTER_IDS.filter(x=>x!==fighter),mint=[others[0],fighter,others[1]],amber=['nova','striker','bastion'];for(const team of TEAMS)for(let i=0;i<3;i++)agents.push(createAgent(team,i,map,team==='mint'&&i===1,random,(team==='mint'?mint:amber)[i]));
  if(mode==='practice')agents=agents.filter(a=>a.player||a.team==='amber');
- return {arena,map,grid:createGrid(map),mode,difficulty,random,time:0,timeLimit,agents,projectiles:[],score:{mint:0,amber:0},nodeIndex:0,nodeClock:0,owner:'neutral',zoneCount:{mint:0,amber:0},events:[],finished:false,winner:null,reason:'',target:mode==='control'?100:mode==='pulse'?12:Infinity,seq:0};
+ return {arena,baseMap,map,grid:createGrid(map),fighter,barriers:[],charges:[],blasts:[],mode,difficulty,random,time:0,timeLimit,agents,projectiles:[],score:{mint:0,amber:0},nodeIndex:0,nodeClock:0,owner:'neutral',zoneCount:{mint:0,amber:0},events:[],finished:false,winner:null,reason:'',target:mode==='control'?100:mode==='pulse'?12:Infinity,seq:0};
 }
 function pushEvent(s,type,details={}){s.events.push({id:++s.seq,type,time:s.time,...details});if(s.events.length>80)s.events.shift();}
 function move(s,a,dx,dy){if(!dx&&!dy)return;const x=clamp(a.x+dx,R+10,W-R-10),y=clamp(a.y+dy,R+10,H-R-10);if(valid(s.map,x,a.y))a.x=x;if(valid(s.map,a.x,y))a.y=y;}
 function dash(s,a,mx,my){if(!a.alive||a.dashCooldown>0)return false;let d=hyp(mx,my);if(d<.05){mx=Math.cos(a.angle);my=Math.sin(a.angle);d=1;}a.dash=.16;a.dashCooldown=3.1;a.dashX=mx/d;a.dashY=my/d;pushEvent(s,'dash',{agent:a.id,x:a.x,y:a.y});return true;}
-function shoot(s,a,aim,damage=27){if(!a.alive||a.cooldown>0||a.energy<12||!Number.isFinite(aim))return false;
- a.energy-=12;a.cooldown=.24;a.shots++;a.angle=aim;const x=a.x+Math.cos(aim)*(R+4),y=a.y+Math.sin(aim)*(R+4);
- if(!visible(s.map,a,{x,y},1))return true;
- s.projectiles.push({x,y,px:x,py:y,vx:Math.cos(aim)*600,vy:Math.sin(aim)*600,ttl:.88,team:a.team,owner:a.id,damage});pushEvent(s,'pulse',{agent:a.id,x,y,angle:aim,team:a.team});return true;
+function reload(a){const f=stats(a);if(!a.alive||a.reloading>0||a.ammo>=f.magazine)return false;a.reloading=f.reload;return true;}
+function shoot(s,a,aim,damage=stats(a).damage){if(!a.alive||a.cooldown>0||a.reloading>0||a.ammo<1||a.energy<12||!Number.isFinite(aim))return false;
+ const f=stats(a),twin=a.fighter==='striker'&&a.abilityActive>0,offsets=twin?[-.035,.035]:[0];a.energy-=12;a.ammo--;a.cooldown=f.interval;a.shots++;a.angle=aim;
+ for(const offset of offsets){const theta=aim+offset,x=a.x+Math.cos(theta)*(R+4),y=a.y+Math.sin(theta)*(R+4);a.pulses++;
+ if(!visible(s.map,a,{x,y},1))continue;s.projectiles.push({x,y,px:x,py:y,vx:Math.cos(theta)*600,vy:Math.sin(theta)*600,ttl:.88,team:a.team,owner:a.id,damage,twin});pushEvent(s,'pulse',{agent:a.id,x,y,angle:theta,team:a.team});}
+ if(a.ammo===0)reload(a);return true;
 }
-function respawn(s,a){let sp=s.map.spawns[a.team],best=sp[0],value=-Infinity;for(const p of sp){let d=Infinity;for(const b of s.agents)if(b.alive&&b!==a)d=Math.min(d,hyp(p[0]-b.x,p[1]-b.y));if(d>value){best=p;value=d;}}a.x=best[0];a.y=best[1];a.shield=100;a.energy=100;a.invuln=1.3;a.alive=true;a.angle=a.team==='mint'?0:Math.PI;a.cooldown=.12;a.path=[];a.target=null;a.dest=null;a.think=0;a.nextShot=.65;a.lastHit=s.time;a.dash=0;a.dashCooldown=0;pushEvent(s,'respawn',{agent:a.id,x:a.x,y:a.y,team:a.team});}
-function damage(s,a,p){if(!a.alive||a.invuln>0)return;const source=s.agents.find(b=>b.id===p.owner);if(source)source.hits++;a.shield=Math.max(0,a.shield-p.damage);a.lastHit=s.time;pushEvent(s,'hit',{agent:a.id,owner:p.owner,x:a.x,y:a.y,team:a.team});if(a.shield<=0){a.alive=false;a.respawn=3.2;a.tagged++;a.path=[];if(source)source.tags++;if(s.mode==='pulse')s.score[p.team]++;pushEvent(s,'tag',{agent:a.id,owner:p.owner,x:a.x,y:a.y,team:p.team});}}
-function projectiles(s,dt){let kept=[];for(const p of s.projectiles){p.ttl-=dt;if(p.ttl<=0)continue;const nx=p.x+p.vx*dt,ny=p.y+p.vy*dt;let t=1,hit=null,wall=false;
- for(const w of s.map.walls){let q=rayRect(p.x,p.y,nx,ny,w,1.7);if(q!==null&&q<t){t=q;wall=true;hit=null;}}
+function rebuild(s){s.map.walls=[...s.baseMap.walls,...s.barriers.map(b=>b.rect)];s.grid=createGrid(s.map);for(const a of s.agents){a.think=0;a.path=[];}}
+function overlap(a,b,pad=0){return a[0]<b[0]+b[2]+pad&&a[0]+a[2]+pad>b[0]&&a[1]<b[1]+b[3]+pad&&a[1]+a[3]+pad>b[1];}
+function aimPoint(a,aim,distance,range){const d=clamp(finite(distance,175),50,range);return{x:clamp(a.x+Math.cos(aim)*d,22,W-22),y:clamp(a.y+Math.sin(aim)*d,22,H-22)};}
+function barrierRect(a,aim){const vertical=Math.abs(Math.cos(aim))>=Math.abs(Math.sin(aim)),cx=a.x+Math.cos(aim)*62,cy=a.y+Math.sin(aim)*62,w=vertical?16:86,h=vertical?86:16;return[cx-w/2,cy-h/2,w,h];}
+function abilityPreview(s,a,aim=a.angle,distance=175){if(a.fighter==='striker')return{ok:true};if(!Number.isFinite(aim))return{ok:false,reason:'INVALID AIM'};
+ if(a.fighter==='nova'){const p=aimPoint(a,aim,distance,stats(a).range);return{...p,radius:stats(a).radius,ok:valid(s.map,p.x,p.y,5),reason:'CHOOSE OPEN GROUND'};}
+ const rect=barrierRect(a,aim),[x,y,w,h]=rect,otherWalls=[...s.baseMap.walls,...s.barriers.filter(b=>b.owner!==a.id).map(b=>b.rect)];
+ let ok=x>=20&&y>=20&&x+w<=W-20&&y+h<=H-20&&!otherWalls.some(b=>overlap(rect,b,4))&&!s.agents.some(b=>b.alive&&rectHit(b.x,b.y,R+6,rect))&&!TEAMS.some(t=>s.map.spawns[t].some(p=>rectHit(p[0],p[1],40,rect)))&&!s.map.nodes.some(p=>rectHit(p[0],p[1],25,rect));
+ return{rect,ok,reason:'BARRIER NEEDS CLEAR SPACE'};
+}
+function ability(s,a,aim=a.angle,distance=175){if(!a.alive||a.abilityCooldown>0||s.finished)return false;const f=stats(a),p=abilityPreview(s,a,aim,distance);if(!p.ok){if(a.player)pushEvent(s,'ability-invalid',{agent:a.id,reason:p.reason});return false;}
+ a.abilityCooldown=f.abilityCooldown;a.abilityUses++;if(a.fighter==='striker'){a.abilityActive=f.duration;}
+ else if(a.fighter==='nova'){s.charges.push({x:p.x,y:p.y,radius:f.radius,ttl:f.fuse,max:f.fuse,team:a.team,owner:a.id,damage:f.blastDamage});}
+ else{s.barriers=s.barriers.filter(b=>b.owner!==a.id);s.barriers.push({rect:p.rect,ttl:f.duration,max:f.duration,hp:f.wallHealth,maxHp:f.wallHealth,owner:a.id,team:a.team});rebuild(s);}
+ pushEvent(s,'ability',{agent:a.id,fighter:a.fighter,x:p.x??a.x,y:p.y??a.y,team:a.team});return true;
+}
+function updateAbilities(s,dt){let changed=false;for(const b of s.barriers){b.ttl-=dt;if(b.ttl<=0||b.hp<=0){changed=true;pushEvent(s,'barrier-end',{x:b.rect[0]+b.rect[2]/2,y:b.rect[1]+b.rect[3]/2,team:b.team});}}if(changed){s.barriers=s.barriers.filter(b=>b.ttl>0&&b.hp>0);rebuild(s);}
+ for(const c of s.charges){c.ttl-=dt;if(c.ttl>0)continue;for(const a of s.agents){const d=hyp(a.x-c.x,a.y-c.y);if(a.alive&&a.team!==c.team&&d<=c.radius+R&&visible(s.map,c,a,0))damage(s,a,{...c,damage:c.damage*(1-.45*clamp(d/c.radius,0,1)),ability:true});}s.blasts.push({...c,ttl:.32,max:.32});pushEvent(s,'blast',{x:c.x,y:c.y,team:c.team,radius:c.radius,owner:c.owner});}
+ s.charges=s.charges.filter(c=>c.ttl>0);for(const b of s.blasts)b.ttl-=dt;s.blasts=s.blasts.filter(b=>b.ttl>0);
+}
+function respawn(s,a){let sp=s.map.spawns[a.team],best=sp[0],value=-Infinity;for(const p of sp){let d=Infinity;for(const b of s.agents)if(b.alive&&b!==a)d=Math.min(d,hyp(p[0]-b.x,p[1]-b.y));if(d>value){best=p;value=d;}}a.x=best[0];a.y=best[1];a.shield=stats(a).shield;a.energy=100;a.ammo=stats(a).magazine;a.reloading=0;a.abilityActive=0;a.invuln=1.3;a.alive=true;a.angle=a.team==='mint'?0:Math.PI;a.cooldown=.12;a.path=[];a.target=null;a.dest=null;a.think=0;a.nextShot=.65;a.lastHit=s.time;a.dash=0;a.dashCooldown=0;pushEvent(s,'respawn',{agent:a.id,x:a.x,y:a.y,team:a.team});}
+function damage(s,a,p){if(!a.alive||a.invuln>0)return;const source=s.agents.find(b=>b.id===p.owner);if(source){if(p.ability)source.abilityHits++;else source.hits++;}a.shield=Math.max(0,a.shield-p.damage);a.lastHit=s.time;pushEvent(s,'hit',{agent:a.id,owner:p.owner,x:a.x,y:a.y,team:a.team});if(a.shield<=0){a.alive=false;a.respawn=3.2;a.tagged++;a.path=[];if(source)source.tags++;if(s.mode==='pulse')s.score[p.team]++;pushEvent(s,'tag',{agent:a.id,owner:p.owner,x:a.x,y:a.y,team:p.team});}}
+function projectiles(s,dt){let kept=[];for(const p of s.projectiles){p.ttl-=dt;if(p.ttl<=0)continue;const nx=p.x+p.vx*dt,ny=p.y+p.vy*dt;let t=1,hit=null,wall=false,hitWall=null;
+ for(const w of s.map.walls){let q=rayRect(p.x,p.y,nx,ny,w,1.7);if(q!==null&&q<t){t=q;wall=true;hit=null;hitWall=w;}}
  for(const a of s.agents){if(!a.alive||a.team===p.team||a.invuln>0)continue;const q=rayCircle(p.x,p.y,nx,ny,a,R+2);if(q!==null&&q<t){t=q;hit=a;wall=false;}}
  p.px=p.x;p.py=p.y;p.x+=(nx-p.x)*t;p.y+=(ny-p.y)*t;
- if(hit){damage(s,hit,p);continue;}if(wall||p.x<10||p.y<10||p.x>W-10||p.y>H-10){pushEvent(s,'wall',{x:p.x,y:p.y,team:p.team});continue;}kept.push(p);}
+ if(hit){damage(s,hit,p);continue;}if(wall&&hitWall){const barrier=s.barriers.find(b=>b.rect===hitWall);if(barrier){barrier.hp-=p.damage;if(barrier.hp<=0){s.barriers=s.barriers.filter(b=>b!==barrier);pushEvent(s,'barrier-end',{x:p.x,y:p.y,team:barrier.team});rebuild(s);}}}if(wall||p.x<10||p.y<10||p.x>W-10||p.y>H-10){pushEvent(s,'wall',{x:p.x,y:p.y,team:p.team});continue;}kept.push(p);}
  s.projectiles=kept;
 }
 function enemies(s,a){return s.agents.filter(b=>b.alive&&b.team!==a.team);}
@@ -75,10 +103,11 @@ function decide(s,a,params){
 function bot(s,a,dt){
  const params=a.team==='mint'?DIFF.normal:DIFF[s.difficulty];a.think-=dt;a.nextShot-=dt;if(a.think<=0)decide(s,a,params);
  let target=s.agents.find(b=>b.id===a.target&&b.alive);if(target&&dist(a,target)<params.range&&visible(s.map,a,target,1)){
-  a.angle=angle(a,target);if(a.nextShot<=0){const spread=(s.random()*2-1)*params.spread;shoot(s,a,a.angle+spread,params.damage);a.nextShot=params.interval+s.random()*.22;}
+  a.angle=angle(a,target);const distance=dist(a,target),f=stats(a);if(a.abilityCooldown<=0&&s.time>3&&s.difficulty!=='easy'){if(a.fighter==='striker'&&distance<240)ability(s,a,a.angle);else if(a.fighter==='nova'&&distance>70&&distance<=f.range)ability(s,a,a.angle,distance);else if(a.fighter==='bastion'&&distance>105&&a.shield<f.shield*.68)ability(s,a,a.angle);}
+  if(a.nextShot<=0){const spread=(s.random()*2-1)*params.spread;shoot(s,a,a.angle+spread,Math.round(params.damage*stats(a).damage/24));a.nextShot=params.interval+s.random()*.22;}
  }else if(a.path.length){a.angle=angle(a,a.path[0]);}
  let walk=a.path[0];while(walk&&dist(a,walk)<12){a.path.shift();walk=a.path[0];}
- if(walk){const d=dist(a,walk),spd=Math.min(params.speed*dt,d);move(s,a,(walk.x-a.x)/Math.max(d,1)*spd,(walk.y-a.y)/Math.max(d,1)*spd);}
+ if(walk){const d=dist(a,walk),spd=Math.min(params.speed*stats(a).speed/220*dt,d);move(s,a,(walk.x-a.x)/Math.max(d,1)*spd,(walk.y-a.y)/Math.max(d,1)*spd);}
 }
 function separate(s){for(let i=0;i<s.agents.length;i++)for(let j=i+1;j<s.agents.length;j++){const a=s.agents[i],b=s.agents[j];if(!a.alive||!b.alive)continue;let dx=b.x-a.x,dy=b.y-a.y,d=hyp(dx,dy);if(d<R*2+2){if(d<.001){dx=1;dy=0;d=1;}const push=(R*2+2-d)*.5;move(s,a,-dx/d*push,-dy/d*push);move(s,b,dx/d*push,dy/d*push);}}}
 function finish(s,winner,reason){if(s.finished)return;s.finished=true;s.winner=winner;s.reason=reason;pushEvent(s,'end',{winner,reason});}
@@ -95,11 +124,11 @@ function objectives(s,dt){
 }
 function step(s,dt=STEP,input={}){
  if(s.finished)return;s.time+=dt;
- for(const a of s.agents){if(!a.alive){a.respawn-=dt;if(a.respawn<=0)respawn(s,a);continue;}a.cooldown=Math.max(0,a.cooldown-dt);a.invuln=Math.max(0,a.invuln-dt);a.energy=clamp(a.energy+24*dt,0,100);a.dashCooldown=Math.max(0,a.dashCooldown-dt);if(s.time-a.lastHit>2.8)a.shield=Math.min(100,a.shield+11*dt);
- if(a.player){let mx=clamp(finite(input.mx),-1,1),my=clamp(finite(input.my),-1,1),len=hyp(mx,my);if(len>1){mx/=len;my/=len;}if(Number.isFinite(input.angle))a.angle=input.angle;if(input.dash)dash(s,a,mx,my);if(input.fire)shoot(s,a,a.angle,27);if(a.dash>0){move(s,a,a.dashX*520*dt,a.dashY*520*dt);a.dash=Math.max(0,a.dash-dt);}else move(s,a,mx*220*dt,my*220*dt);}
+ for(const a of s.agents){a.abilityCooldown=Math.max(0,a.abilityCooldown-dt);a.abilityActive=Math.max(0,a.abilityActive-dt);if(!a.alive){a.respawn-=dt;if(a.respawn<=0)respawn(s,a);continue;}a.cooldown=Math.max(0,a.cooldown-dt);a.invuln=Math.max(0,a.invuln-dt);a.energy=clamp(a.energy+24*dt,0,100);if(a.reloading>0){a.reloading=Math.max(0,a.reloading-dt);if(a.reloading===0)a.ammo=stats(a).magazine;}a.dashCooldown=Math.max(0,a.dashCooldown-dt);if(s.time-a.lastHit>2.8)a.shield=Math.min(stats(a).shield,a.shield+11*dt);
+ if(a.player){let mx=clamp(finite(input.mx),-1,1),my=clamp(finite(input.my),-1,1),len=hyp(mx,my);if(len>1){mx/=len;my/=len;}if(Number.isFinite(input.angle))a.angle=input.angle;if(input.dash)dash(s,a,mx,my);if(input.ability)ability(s,a,a.angle,input.aimDistance);if(input.reload)reload(a);if(input.fire)shoot(s,a,a.angle);if(a.dash>0){move(s,a,a.dashX*520*dt,a.dashY*520*dt);a.dash=Math.max(0,a.dash-dt);}else move(s,a,mx*stats(a).speed*dt,my*stats(a).speed*dt);}
  else bot(s,a,dt);
  }
- separate(s);projectiles(s,dt);objectives(s,dt);
+ separate(s);projectiles(s,dt);updateAbilities(s,dt);objectives(s,dt);
 }
-return {W,H,R,STEP,G,MAPS,DIFF,TEAMS,clamp,dist,valid,rayRect,rayCircle,visible,createGrid,findPath,create,step,shoot,dash,finish,cell};
+return {W,H,R,STEP,G,MAPS,DIFF,FIGHTERS,TEAMS,clamp,dist,valid,rayRect,rayCircle,visible,createGrid,findPath,create,step,shoot,reload,ability,abilityPreview,dash,finish,cell};
 });

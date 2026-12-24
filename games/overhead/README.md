@@ -11,6 +11,18 @@ An original, dependency-free real-time browser arena game. Guide a Mint simulati
 - **Practice:** unlimited free play against rival agents.
 - Three arenas (Switchyard, Atrium, Crosslink), three opponent difficulties, and 2/3/4 minute competitive time limits.
 
+## Fighter update — December 24, 2026
+
+Choose one of three fighters directly in match setup, including before the first match. No unlocks or separate catalogue.
+
+| Fighter | Shield | Pulse damage | Magazine | Active ability |
+| --- | ---: | ---: | ---: | --- |
+| Striker | 100 | 24 | 30 | **Twin Pulse:** two pulses per trigger, one magazine charge and one energy cost; lasts 5 s, 16 s cooldown |
+| Nova | 90 | 31 | 12 | **Pulse Charge:** targeted energy zone, 84 arena-unit radius, 0.75 s warning, distance-based effect up to 58 shield, 13 s cooldown |
+| Bastion | 135 | 25 | 18 | **Barrier:** aimed temporary cover, 100 durability, expires after 7 s, 15 s cooldown |
+
+Every fighter has distinct pulse emitter geometry, shield, movement speed, firing cadence and reload time. The charge is telegraphed on the field and minimap, only affects opposing agents in its radius and is blocked by cover. Barriers block both teams' movement and pulses, are destructible, cannot overlap agents, permanent obstacles, spawn protection areas or relay centers, and trigger regeneration of the navigation grid and replanning when created or removed. Invalid placements do not consume cooldown. The player can see the proposed area or wall while aiming. Both teams receive one representative of each class in competitive modes. Normal and Hard bots can activate class abilities; Easy bots omit active abilities. Standard pulse energy and dash remain in the game. Reload is automatic at empty or manual with R; accuracy counts individual pulses, not triggers or ability hits.
+
 ## Controls
 
 | Input | Action |
@@ -19,9 +31,12 @@ An original, dependency-free real-time browser arena game. Guide a Mint simulati
 | Mouse | Aim |
 | Hold left click or Space | Emit pulses |
 | Shift | Dash |
+| Q or ability button | Activate selected fighter's ability in aim direction |
+| R | Reload magazine |
 | Esc | Pause |
 | Touch move and aim sticks | Move and aim/emit pulses |
 | Touch dash button | Dash |
+| Touch ability button | Activate ability using last aim direction |
 
 Energy regenerates continually. A shield regenerates after a short hit-free interval. Depleted shields disconnect agents for 3.2 seconds; they then rejoin automatically. Obstacles block movement, pulses and line of sight. Teammates and rivals are autonomous; they navigate the arena, react to nearby agents and pursue the active objective.
 
@@ -50,10 +65,10 @@ node --test games/overhead/engine.test.cjs
 
 ## Validation
 
-13 automated tests passed, including reachable spawn/relay geometry, wall and segment intersections, movement/dash constraints, energy and cooldown rules, shield depletion, tags, respawn, friendly pulse behavior, contested relays, relay rotation, game completion and reproducibility.
+22 automated tests passed, including fighter selection, magazine and reload, paired pulses and cooldown, charge timing/radius/friendly protection, barrier collision/destruction/expiration/replanning, class-specific rejoin, AI ability use, and reachable spawn/relay geometry, wall and segment intersections, movement/dash constraints, energy and cooldown rules, shield depletion, tags, respawn, friendly pulse behavior, contested relays, relay rotation, game completion and reproducibility.
 
-Autonomous-agent full Zone Control matches completed on all three arenas: Switchyard (Mint 100–64, 79.6 s), Atrium (Mint 100–81, 96.2 s), Crosslink (Amber 100–47, 93.2 s), using seed 13 and 120 s rounds. These are sample deterministic test matches, not a statistical estimate of balance.
+Updated autonomous-agent full Zone Control matches completed on all three arenas: Switchyard (Mint 100–94, 105.6 s), Atrium (Amber 100–59, 72.0 s), Crosslink (Amber 100–99, 106.6 s), using seed 13 and 120 s rounds. Pulse Match also completed for each fighter. These are sample deterministic test matches, not a statistical estimate of balance.
 
-**Desktop Chrome smoke test (December 23, 2026):** deployed GitHub Pages build passed start, WASD movement, mouse aiming and pulse, dash cooldown, successful player tag, agent disconnect and rejoin, live scoreboard and relay relocation, pause/resume, help, complete Zone Control match (Amber 100–0 after 47 s while the player was mostly idle), results and review, mode/arena/difficulty selection for Pulse Match and Practice, and settings persistence after reload. No game-origin warnings or errors were observed.
+**Original-release desktop Chrome smoke test (December 23, 2026):** deployed GitHub Pages build passed start, WASD movement, mouse aiming and pulse, dash cooldown, successful player tag, agent disconnect and rejoin, live scoreboard and relay relocation, pause/resume, help, complete Zone Control match (Amber 100–0 after 47 s while the player was mostly idle), results and review, mode/arena/difficulty selection for Pulse Match and Practice, and settings persistence after reload. No game-origin warnings or errors were observed.
 
 Scope: local single-player game with autonomous bots; no online multiplayer or server leaderboard. Responsive touch controls are implemented; actual mobile device testing is pending. The initial game rules, design, code and tests were generated with AI assistance for the LOWKEY LABS learning portfolio.

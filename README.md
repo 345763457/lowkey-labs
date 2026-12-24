@@ -8,19 +8,20 @@ A browser-first game development portfolio exploring game mechanics, physics, al
 
 ## Current build
 
-**Portfolio + Collision + Overhead — playable releases** (December 23, 2026)
+**Portfolio + Collision + Overhead + Triad Chess — playable releases** (December 24, 2026)
 
 - A responsive English-language project hub with a development journal.
 - An interactive Pathfinding Visualizer using BFS, DFS, Dijkstra and A*.
 - **[Collision](https://345763457.github.io/lowkey-labs/games/collision/)** — complete playable physics arcade with three arenas, AI, local duel and practice.
 - **[Overhead](https://345763457.github.io/lowkey-labs/games/overhead/)** — complete real-time arena strategy with autonomous teams, three modes and three arenas.
-- Four additional game concepts and three additional AI experiments are planned.
+- **[Triad Chess](https://345763457.github.io/lowkey-labs/games/triad-chess/)** — circular three-player chess with six optional dice powers, three AI levels and local saves.
+- Three additional game concepts and three additional AI experiments are planned.
 
 ## Games
 
 | Project | Focus | Status |
 | --- | --- | --- |
-| Triad Chess | Three-player board game and computer opponents | Planned |
+| [Triad Chess](games/triad-chess/) | Circular strategy, dice abilities and computer opponents | [Playable](https://345763457.github.io/lowkey-labs/games/triad-chess/) |
 | [Overhead](games/overhead/) | Top-down tactical arcade and agent navigation | [Playable](https://345763457.github.io/lowkey-labs/games/overhead/) |
 | [Collision](games/collision/) | Physics, momentum and arcade gameplay | [Playable](https://345763457.github.io/lowkey-labs/games/collision/) |
 | Gridlock | Grid-based strategic puzzles | Planned |
@@ -40,11 +41,19 @@ A browser-first game development portfolio exploring game mechanics, physics, al
 
 Download or clone this repository and open **index.html** in a modern browser. No packages, API keys, or backend are needed. Alternatively, from this directory run **python -m http.server 8000** and open http://localhost:8000.
 
+### Triad Chess
+
+[Play now](https://345763457.github.io/lowkey-labs/games/triad-chess/) · [Rules, architecture and test instructions](games/triad-chess/README.md).
+
+Original annular strategy game for three kingdoms, with 168 cells, 48 pieces, six optional dice-gated abilities, check and elimination, three bot difficulties and local saves. Fifteen automated engine tests pass, including full three-bot matches at all three difficulty levels. Run `node --test games/triad-chess/engine.test.cjs`. Desktop Chrome smoke test verified colour selection, roll, legal pawn movement, two consecutive bot replies including an ability, move history, and saved match restoration. Native phone testing pending.
+
+![Actual Triad Chess gameplay](triad-gameplay.jpg)
+
 ### Overhead
 
 [Play now](https://345763457.github.io/lowkey-labs/games/overhead/) · [Rules, architecture and test instructions](games/overhead/README.md).
 
-Original real-time arena simulation featuring 60 Hz simulation, autonomous agents using A* routing, capture relays, three modes and three difficulty settings. Thirteen automated engine tests pass, and autonomous agent matches completed on all three arenas. Run `node --test games/overhead/engine.test.cjs` to reproduce the tests.
+Original real-time arena simulation featuring 60 Hz simulation, autonomous agents using A* routing, capture relays, three modes and three difficulty settings. The fighter update adds three selectable fighters, active abilities and dynamic barriers. Friendly pulses pass through allied barriers; hostile barriers block pulses. Match results offer rematch, review and changing fighter. Twenty-four automated engine tests pass, and autonomous agent matches completed on all three arenas. Run `node --test games/overhead/engine.test.cjs` to reproduce the tests.
 
 ![Overhead gameplay on the Switchyard arena](overhead-gameplay.jpg)
 
@@ -85,6 +94,7 @@ Known limitations: fixed start/goal, uniform movement cost, instantaneous rather
 - **index.html** — responsive portfolio, project data, CSS concept art, and a dependency-free JavaScript experiment.
 - **games/collision/** — game, physics engine, AI worker, tests and documentation. Future games will live under games/.
 - **games/overhead/** — arena simulation, agent pathfinding, Canvas UI, engine tests and documentation.
+- **games/triad-chess/** — circular chess engine, Web Worker AI, Canvas interface, tests and rules.
 - Future experiments will live under experiments/.
 
 ## Roadmap
@@ -96,7 +106,7 @@ Known limitations: fixed start/goal, uniform movement cost, instantaneous rather
 
 ## Development and AI transparency
 
-The initial portfolio page, visualizer, Collision and Overhead implementations, automated engine tests and draft documentation were prepared with AI assistance. This repository is a learning project: future changes should document human design decisions, testing, contributions, and AI-assisted work accurately. Concept illustrations are not screenshots of finished games.
+The initial portfolio page, visualizer, Collision, Overhead and Triad Chess implementations, automated engine tests and draft documentation were prepared with AI assistance. This repository is a learning project: future changes should document human design decisions, testing, contributions, and AI-assisted work accurately. Concept illustrations are not screenshots of finished games.
 
 ## License
 

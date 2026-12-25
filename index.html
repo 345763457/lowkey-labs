@@ -5,36 +5,83 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="LOWKEY LABS — game concepts, browser experiments, and development notes.">
 <title>LOWKEY LABS — Game Development Portfolio</title>
+<meta name="theme-color" content="#f6f7f3">
+<script>
+(() => {
+  const key = 'lowkey-labs-theme';
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  let choice;
+  try { choice = localStorage.getItem(key); } catch {}
+  if (choice !== 'light' && choice !== 'dark') choice = null;
+  const root = document.documentElement;
+  const sync = () => {
+    const theme = choice || (system.matches ? 'dark' : 'light');
+    root.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#111915' : '#f6f7f3';
+    const button = document.getElementById('theme-toggle');
+    if (button) {
+      button.setAttribute('aria-pressed', String(theme === 'dark'));
+      button.title = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+    }
+  };
+  sync();
+  system.addEventListener('change', sync);
+  addEventListener('storage', event => {
+    if (event.key === key || event.key === null) {
+      choice = event.newValue === 'dark' || event.newValue === 'light' ? event.newValue : null;
+      sync();
+    }
+  });
+  document.addEventListener('DOMContentLoaded', () => {
+    const button = document.getElementById('theme-toggle');
+    button.addEventListener('click', () => {
+      choice = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem(key, choice); } catch {}
+      sync();
+    });
+    sync();
+  });
+})();
+</script>
 <style>
-:root{--ink:#17201d;--paper:#f6f7f3;--white:#fff;--line:#d5dbd2;--muted:#5b685f;--lime:#d4fc57;--soft:#e9ede5;--green:#253d2e;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+:root{--ink:#17201d;--paper:#f6f7f3;--white:#fff;--line:#d5dbd2;--muted:#5b685f;--lime:#d4fc57;--soft:#e9ede5;--green:#253d2e;--header:rgba(246,247,243,.96);--surface:#fff;--accent:#56784a;--status:#426046;--primary:#17201d;--primary-text:#fff;--primary-hover:#253d2e;--focus:#399c66;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+html{color-scheme:light}
+html[data-theme="dark"]{color-scheme:dark;--ink:#e8eee8;--paper:#111915;--surface:#1a2520;--line:#35453c;--muted:#a9baae;--soft:#26352c;--header:rgba(17,25,21,.96);--accent:#c0e67e;--status:#b1d6a5;--primary:#d4fc57;--primary-text:#17201d;--primary-hover:#e2ff88;--focus:#d4fc57}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:85px}
 body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 a{color:inherit}
 button,select{font:inherit}
 button,a,select{touch-action:manipulation}
-button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #399c66;outline-offset:3px}
-header{position:sticky;top:0;z-index:5;background:rgba(246,247,243,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+header{position:sticky;top:0;z-index:5;background:var(--header);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
 .wrap{width:min(1180px,calc(100% - 48px));margin:auto}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:74px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:-.05em;text-decoration:none;font-size:20px;white-space:nowrap}
-.mark{width:29px;height:29px;background:var(--ink);color:var(--lime);display:grid;place-items:center;font:700 19px var(--mono)}
+.mark{width:29px;height:29px;background:#17201d;color:var(--lime);display:grid;place-items:center;font:700 19px var(--mono)}
 nav{display:flex;align-items:center;gap:22px}
 nav a{font-size:14px;text-decoration:none;color:var(--muted);font-weight:600}
 nav a:hover{color:var(--ink);text-decoration:underline}
 .repo{font-family:var(--mono);font-size:12px;border:1px solid var(--ink);padding:8px 12px;text-decoration:none;white-space:nowrap}
-.repo:hover{background:var(--ink);color:white}
+.repo:hover{background:var(--ink);color:var(--paper)}
+.nav-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.theme-toggle{display:grid;place-items:center;width:44px;height:40px;padding:0;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:4px;cursor:pointer;font-size:23px;line-height:1}
+.theme-toggle:hover{background:var(--soft);border-color:var(--muted)}
+.theme-toggle .sun,html[data-theme="dark"] .theme-toggle .moon{display:none}
+html[data-theme="dark"] .theme-toggle .sun{display:block}
+html[data-theme="dark"] .mark{border:1px solid #47604e}
+
 .hero{display:grid;grid-template-columns:1.3fr .7fr;min-height:475px;gap:45px;padding:74px 0 62px;align-items:center}
 .kicker{font:600 12px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin:0 0 18px}
 .hero h1{font-size:clamp(54px,8.3vw,110px);line-height:.96;letter-spacing:-.085em;margin:0 0 24px;font-weight:850}
-.hero h1 span{display:block;color:#56784a}
+.hero h1 span{display:block;color:var(--accent)}
 .lead{max-width:570px;font-size:19px;color:var(--muted);margin:0 0 30px}
 .actions{display:flex;flex-wrap:wrap;gap:12px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--ink);color:white;text-decoration:none;border:1px solid var(--ink);padding:12px 19px;cursor:pointer;font-weight:700;font-size:14px}
-.btn:hover{background:var(--green)}
-.btn.alt{background:transparent;color:var(--ink)}
-.btn.alt:hover{background:var(--soft)}
-.hero-art{aspect-ratio:1/1.01;background:var(--ink);position:relative;overflow:hidden;padding:22px;color:white;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--primary);color:var(--primary-text);text-decoration:none;border:1px solid var(--primary);padding:12px 19px;cursor:pointer;font-weight:700;font-size:14px}
+.btn:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.alt:hover{background:var(--soft);border-color:var(--muted)}
+.hero-art{aspect-ratio:1/1.01;background:#17201d;position:relative;overflow:hidden;padding:22px;color:white;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate}
 .hero-art:before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#2c3a32 1px,transparent 1px),linear-gradient(90deg,#2c3a32 1px,transparent 1px);background-size:28px 28px}
 .hero-art:after{content:"";position:absolute;top:19%;left:16%;width:68%;aspect-ratio:1;border:1px solid #a8c58b;border-radius:50%;box-shadow:0 0 0 25px #253d2e90,0 0 0 26px #738767,0 0 0 54px #253d2e40;z-index:-1}
 .orbit{position:absolute;width:44%;aspect-ratio:1;border:1px dashed #7c9a70;border-radius:50%;top:30%;left:28%;display:grid;place-items:center}
@@ -52,7 +99,7 @@ nav a:hover{color:var(--ink);text-decoration:underline}
 .section h2{margin:0;font-size:clamp(32px,5vw,54px);line-height:1.02;letter-spacing:-.06em}
 .section-top p{max-width:380px;color:var(--muted);margin:0;font-size:14px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.game{background:white;border:1px solid var(--line);display:flex;flex-direction:column}
+.game{background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column}
 .art{height:172px;overflow:hidden;position:relative;display:grid;place-items:center;background:var(--green);isolation:isolate;color:#e3f7cf}
 .art label{position:absolute;bottom:10px;left:12px;font:10px var(--mono);letter-spacing:.09em;opacity:.8}
 .art i{display:block;position:absolute}
@@ -80,19 +127,19 @@ nav a:hover{color:var(--ink);text-decoration:underline}
 .neural b{width:15px;height:15px;background:var(--lime);border-radius:50%;box-shadow:36px 8px #61a680,-28px 26px #61a680,14px -41px #61a680,-42px -24px #61a680,40px -28px #d4fc57}
 .game-content{padding:18px 19px 21px;flex:1;display:flex;flex-direction:column;gap:8px}
 .meta{display:flex;justify-content:space-between;gap:8px;font:11px var(--mono);text-transform:uppercase;letter-spacing:.045em;color:var(--muted)}
-.status{color:#426046;font-weight:700}
-.play-link{display:block;text-decoration:none;background:#d4fc57;color:#152019;padding:10px 14px;border:1px solid #aac739;font-weight:800;border-radius:4px;text-align:center;margin-top:3px}.play-link:hover{background:#e2ff88}.play-link:focus-visible{outline:2px solid #245335;outline-offset:3px}
+.status{color:var(--status);font-weight:700}
+.play-link{display:block;text-decoration:none;background:#d4fc57;color:#152019;padding:10px 14px;border:1px solid #aac739;font-weight:800;border-radius:4px;text-align:center;margin-top:3px}.play-link:hover{background:#e2ff88}.play-link:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .game h3{margin:0;font-size:24px;letter-spacing:-.045em;line-height:1.15}
 .game p{margin:0;font-size:14px;color:var(--muted)}
 details{border-top:1px solid var(--line);margin-top:7px;padding-top:10px}
 summary{cursor:pointer;font-weight:650;font-size:13px}
 details p{padding:9px 0 0}
-.lab{display:grid;grid-template-columns:.75fr 1.25fr;gap:24px;background:var(--ink);color:white;padding:28px;align-items:center}
+.lab{display:grid;grid-template-columns:.75fr 1.25fr;gap:24px;background:#17201d;color:white;border:1px solid var(--line);padding:28px;align-items:center}
 .lab h3{font-size:35px;line-height:1.05;letter-spacing:-.05em;margin:12px 0}
 .lab p{color:#b7c8bb;font-size:14px}
 .lab .kicker{color:var(--lime)}
 .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:15px 0}
-.controls select,.controls button{padding:8px 11px;background:#fff;color:var(--ink);border:0;font-size:13px;font-weight:650;cursor:pointer}
+.controls select,.controls button{padding:8px 11px;background:#fff;color:#17201d;color-scheme:light;border:0;font-size:13px;font-weight:650;cursor:pointer}
 .controls button.run{background:var(--lime)}
 .controls button:hover{filter:brightness(.92)}
 .grid{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px;max-width:620px}
@@ -107,7 +154,7 @@ details p{padding:9px 0 0}
 .legend b{display:inline-block;width:10px;height:10px;margin-right:4px}
 .result{font:12px/1.6 var(--mono);color:var(--lime);min-height:40px;margin-top:12px}
 .experiments{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
-.exp{border:1px solid var(--line);background:white;padding:18px}
+.exp{border:1px solid var(--line);background:var(--surface);padding:18px}
 .exp h3{font-size:19px;letter-spacing:-.035em;margin:7px 0}
 .exp p{font-size:14px;color:var(--muted);margin:0}
 .log{border-top:1px solid var(--line)}
@@ -121,7 +168,8 @@ details p{padding:9px 0 0}
 footer{border-top:1px solid var(--line);padding:25px 0 35px;font:12px var(--mono);color:var(--muted)}
 .footer{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 @media(max-width:850px){.hero{grid-template-columns:1fr 1fr;gap:22px}
-.nav{flex-wrap:wrap;padding:12px 0;min-height:0}
+.nav{flex-wrap:wrap;padding:12px 0;min-height:0;gap:10px 16px}
+html{scroll-padding-top:122px}
 nav{gap:14px;order:3;width:100%;overflow-x:auto}
 .cards{grid-template-columns:repeat(2,1fr)}
 .lab{grid-template-columns:1fr}
@@ -145,6 +193,8 @@ nav{gap:14px;order:3;width:100%;overflow-x:auto}
 .grid{gap:2px}
 .log-row{grid-template-columns:1fr;gap:6px}
 .nav a{font-size:12px}
+.nav .repo{padding:7px 8px}
+.nav-actions{gap:6px}
 .brand{font-size:19px}
 .lead{font-size:17px}
 }
@@ -154,7 +204,7 @@ nav{gap:14px;order:3;width:100%;overflow-x:auto}
 </style>
 </head>
 <body>
-<header><div class="wrap nav"><a class="brand" href="#home"><span class="mark" aria-hidden="true">L</span>LOWKEY LABS</a><nav aria-label="Main navigation"><a href="#home">Home</a><a href="#games">Games</a><a href="#experiments">AI Experiments</a><a href="#devlog">Devlog</a><a href="#about">About</a></nav><a class="repo" href="https://github.com/345763457/lowkey-labs">GitHub ↗</a></div></header>
+<header><div class="wrap nav"><a class="brand" href="#home"><span class="mark" aria-hidden="true">L</span>LOWKEY LABS</a><nav aria-label="Main navigation"><a href="#home">Home</a><a href="#games">Games</a><a href="#experiments">AI Experiments</a><a href="#devlog">Devlog</a><a href="#about">About</a></nav><div class="nav-actions"><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false" title="Switch to dark theme"><span class="moon" aria-hidden="true">☾</span><span class="sun" aria-hidden="true">☀</span></button><a class="repo" href="https://github.com/345763457/lowkey-labs">GitHub ↗</a></div></div></header>
 <main class="wrap" id="home">
 <section class="hero"><div><p class="kicker">Game development portfolio</p><h1>Small games.<span>Big systems.</span></h1><p class="lead">An independent development portfolio exploring game mechanics, intelligent agents, physics, and simulations — one experiment at a time.</p><div class="actions"><a class="btn" href="gridlock.html">Play Gridlock →</a><a class="btn alt" href="#games">Explore projects ↓</a></div></div><div class="hero-art" aria-label="Abstract orbital illustration"><div class="art-top"><strong>LOWKEY / LABS</strong><span>PORTFOLIO / LIVE</span></div><div class="orbit"><b>LL</b></div><div class="dot"></div><div class="art-bottom"><span>BUILD • TEST • ITERATE</span><span>EST. 2026</span></div></div></section>
 <div class="stats"><div class="stat"><strong>07</strong><span>Game projects</span></div><div class="stat"><strong>04</strong><span>AI experiments</span></div><div class="stat"><strong>06</strong><span>Playable demos</span></div></div>
@@ -167,7 +217,7 @@ nav{gap:14px;order:3;width:100%;overflow-x:auto}
 <article class="game"><div class="art neural"><i></i><b></b><label>Concept illustration</label></div><div class="game-content"><div class="meta"><span>AI / Simulation</span><span class="status">Planned</span></div><h3>Neural Arena</h3><p>A controlled environment for comparing autonomous agents and their decision-making strategies.</p><details><summary>Development plan</summary><p>Implement a common environment, agent interfaces, reproducible trials, and performance metrics.</p></details></div></article>
 </div></section>
 <section class="section" id="experiments"><div class="section-top"><div><p class="kicker">Research through prototypes</p><h2>AI experiments</h2></div><p>Small, inspectable implementations of algorithms used in games.</p></div><div class="lab"><div><p class="kicker">Interactive demo</p><h3>Pathfinding Visualizer</h3><p>Compare BFS, DFS, Dijkstra and A* on the same board. Click any empty cell to toggle an obstacle, choose an algorithm, then run the search.</p><p>All moves have equal cost. BFS, Dijkstra and A* find a shortest path when one exists; DFS demonstrates depth-first exploration without guaranteeing an optimal path.</p><div class="controls"><label for="algorithm">Algorithm</label><select id="algorithm"><option value="astar">A*</option><option value="bfs">BFS</option><option value="dijkstra">Dijkstra</option><option value="dfs">DFS</option></select><button class="run" id="run">Run search</button><button id="clear">Clear walls</button><button id="reset">Reset board</button></div><div class="result" id="result" role="status" aria-live="polite">Ready to search.</div></div><div><div class="grid" id="grid" aria-label="Pathfinding grid"></div><div class="legend"><span><b style="background:#86e2af"></b>Start</span><span><b style="background:#f3be7c"></b>Goal</span><span><b style="background:#829385"></b>Wall</span><span><b style="background:#57876a"></b>Visited</span><span><b style="background:#d4fc57"></b>Path</span></div></div></div><div class="experiments"><article class="exp"><div class="meta"><span class="status">Planned</span></div><h3>AI Chess Bot</h3><p>Search trees, position evaluation, and difficulty levels.</p></article><article class="exp"><div class="meta"><span class="status">Planned</span></div><h3>Neural Network Playground</h3><p>A visual environment for understanding small neural networks.</p></article><article class="exp"><div class="meta"><span class="status">Planned</span></div><h3>Adaptive Game AI</h3><p>Explore how game agents can adjust to changing player behaviour.</p></article></div></section>
-<section id="devlog" class="section"><div class="section-top"><div><p class="kicker">Development journal</p><h2>Devlog</h2></div></div><div class="log"><article class="log-row"><time datetime="2026-12-25">25 DEC 2026</time><div><h3>Gridlock · playable release</h3><p>30 puzzles, five difficulty tiers and a generator with a shortest-path solver. Tested 30 campaign boards and 250 generated layouts.</p></div></article><article class="log-row"><time datetime="2026-12-25">25 DEC 2026</time><div><h3>Arrivals · playable release</h3><p>Six routes, randomized travel details and 18 collectible stamps. Switch languages without losing your place.</p></div></article><article class="log-row"><time datetime="2026-12-24">24 DEC 2026</time><div><h3>Triad Chess · playable release</h3><p>Published circular chess for three kingdoms with six optional dice abilities, three computer difficulty levels, save restoration and 15 passing engine tests.</p><p><a href="games/triad-chess/">Play the game →</a></p></div></article><article class="log-row"><time datetime="2026-12-24">24 DEC 2026</time><div><h3>Overhead · team barrier patch</h3><p>Friendly pulses pass through friendly walls; hostile walls still block them. Added post-match fighter selection. 24 passing engine tests.</p><p><a href="games/overhead/">Play the game →</a></p></div></article><article class="log-row"><time datetime="2026-12-23">23 DEC 2026</time><div><h3>Overhead · playable release</h3><p>Published a real-time simulation arena with autonomous teams, A* navigation, capture relays, three modes, three arenas and 13 passing engine tests.</p><p><a href="games/overhead/">Play the game →</a></p></div></article><article class="log-row"><time datetime="2026-12-23">23 DEC 2026</time><div><h3>Collision · playable release</h3><p>Published an original physics arcade with three arenas, search-based AI, local multiplayer, practice, synthesized audio and 12 passing engine tests.</p><p><a href="games/collision/">Play the game →</a></p></div></article><article class="log-row"><time datetime="2026-12-23">23 DEC 2026</time><div><h3>Portfolio foundation · v0.1</h3><p>Established the public project hub, documented six concepts, and added a playable pathfinding experiment. The game prototypes are not released yet.</p></div></article></div></section>
+<section id="devlog" class="section"><div class="section-top"><div><p class="kicker">Development journal</p><h2>Devlog</h2></div></div><div class="log"><article class="log-row"><time datetime="2026-12-25">25 DEC 2026</time><div><h3>Portfolio · theme preferences</h3><p>Light and dark themes follow system settings until you choose a theme. Your choice is saved locally.</p></div></article><article class="log-row"><time datetime="2026-12-25">25 DEC 2026</time><div><h3>Gridlock · playable release</h3><p>30 puzzles, five difficulty tiers and a generator with a shortest-path solver. Tested 30 campaign boards and 250 generated layouts.</p></div></article><article class="log-row"><time datetime="2026-12-25">25 DEC 2026</time><div><h3>Arrivals · playable release</h3><p>Six routes, randomized travel details and 18 collectible stamps. Switch languages without losing your place.</p></div></article><article class="log-row"><time datetime="2026-12-24">24 DEC 2026</time><div><h3>Triad Chess · playable release</h3><p>Published circular chess for three kingdoms with six optional dice abilities, three computer difficulty levels, save restoration and 15 passing engine tests.</p><p><a href="games/triad-chess/">Play the game →</a></p></div></article><article class="log-row"><time datetime="2026-12-24">24 DEC 2026</time><div><h3>Overhead · team barrier patch</h3><p>Friendly pulses pass through friendly walls; hostile walls still block them. Added post-match fighter selection. 24 passing engine tests.</p><p><a href="games/overhead/">Play the game →</a></p></div></article><article class="log-row"><time datetime="2026-12-23">23 DEC 2026</time><div><h3>Overhead · playable release</h3><p>Published a real-time simulation arena with autonomous teams, A* navigation, capture relays, three modes, three arenas and 13 passing engine tests.</p><p><a href="games/overhead/">Play the game →</a></p></div></article><article class="log-row"><time datetime="2026-12-23">23 DEC 2026</time><div><h3>Collision · playable release</h3><p>Published an original physics arcade with three arenas, search-based AI, local multiplayer, practice, synthesized audio and 12 passing engine tests.</p><p><a href="games/collision/">Play the game →</a></p></div></article><article class="log-row"><time datetime="2026-12-23">23 DEC 2026</time><div><h3>Portfolio foundation · v0.1</h3><p>Established the public project hub, documented six concepts, and added a playable pathfinding experiment. The game prototypes are not released yet.</p></div></article></div></section>
 <section class="section about" id="about"><div><p class="kicker">About</p><h2>Learn by building.</h2></div><div><p>LOWKEY LABS is a personal learning project in game design and software engineering. The focus is moving from ideas to testable prototypes and documenting what works, what does not, and why.</p><ul><li>Browser-first projects and accessible demos</li><li>Readable source code, testing and reproducible experiments</li><li>Transparent development notes, including AI-assisted work</li></ul></div></section>
 </main><footer><div class="wrap footer"><span>© 2026 LOWKEY LABS</span><a href="https://github.com/345763457/lowkey-labs">Source repository ↗</a></div></footer>
 <script>

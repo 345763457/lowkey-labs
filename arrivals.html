@@ -1,0 +1,99 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARRIVALS · LOWKEY LABS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1926;color:#f7f2e5;font:16px system-ui,sans-serif;--gold:#ffbe57;--line:#36475a;--mut:#b7c8d6}header,main{width:min(1120px,94%);margin:auto}header,.row{display:flex;align-items:center;gap:10px;justify-content:space-between}header{padding:14px 0}a{text-decoration:none;color:inherit;font:bold 13px monospace;letter-spacing:1px}a b{display:inline-block;padding:6px 9px;background:#d4fc57;color:#122319;font-size:18px;margin-right:6px}button{cursor:pointer;background:#1b2d40;color:inherit;font:inherit;font-weight:650;border:1px solid #415269;border-radius:7px;padding:12px;text-align:left;touch-action:manipulation}button:hover,button:focus-visible,button.on{border-color:var(--gold);color:var(--gold);background:#302d2c}button:active{transform:translateY(1px)}button:disabled{opacity:.4;pointer-events:none}header button,.mini{font: bold 13px monospace;padding:9px 12px}main{padding-bottom:36px}.stage{position:relative;overflow:hidden;border-radius:12px;background:#213355}canvas{display:block;width:100%;image-rendering:pixelated}.logo{position:absolute;top:17%;left:5%;text-shadow:0 3px #162437}h1{font:1000 clamp(40px,7vw,85px)/1 Arial;letter-spacing:-.055em;margin:7px 0}h2{margin:8px 0;font-size:24px;line-height:1.15}small,.tag{font:700 12px/1.4 monospace;color:var(--gold);letter-spacing:.07em}p{color:var(--mut);line-height:1.5;margin:7px 0 14px}.logo p{color:white;margin:0;font-weight:650}.cards,.grid{display:grid;gap:12px;grid-template-columns:repeat(3,1fr);margin:12px 0}.cards button{display:grid;gap:8px;align-content:start;min-height:114px;padding:16px}.cards strong{font-size:18px}.cards span,.sub{font:14px/1.4 system-ui;color:var(--mut)}.panel{background:#142539;border:1px solid var(--line);padding:20px;border-radius:11px}.go,.go:hover{background:var(--gold);color:#142337;border:0;padding:15px 23px;text-align:center;font-weight:850}.go:hover{background:#ffd58d}.grid{grid-template-columns:1.3fr 1fr;align-items:start}.choices{display:grid;gap:8px}.choices button{display:flex;gap:12px;align-items:center}.choices i{font:14px monospace;color:#ffbe57}.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.tabs button{font-size:13px;padding:10px}.paper{background:#f6edd7;color:#1d3247;padding:16px;border-radius:5px;box-shadow:0 5px #09141f;transform:rotate(-.5deg);margin:13px 0 18px}.paper h2{font:bold 20px monospace;border-bottom:2px dashed #a59887;padding:0 0 13px;margin-top:0}.line{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #cfc7b5;padding:9px 0;font-size:15px}.line b{text-align:right}.paper p{color:#304052}.barcode{width:115px;height:21px;background:repeating-linear-gradient(90deg,#213346 0 2px,transparent 2px 4px,#213346 4px 5px,transparent 5px 7px,#213346 7px 11px,transparent 11px 14px);margin-top:14px}.bar{height:5px;background:#32465d;margin:15px 0}.bar div{height:100%;background:#74ddc6}.stamp{font:900 23px monospace;border:4px double currentColor;padding:9px;display:inline-block;transform:rotate(-4deg);color:#7ce5bd;margin:10px 0 18px}.bad{color:#ff907a}.ok{color:#74ddc6}.note{font-size:13px;color:var(--mut);margin-top:14px}.stack{display:grid;gap:10px}.action{display:flex;gap:8px;flex-wrap:wrap}.level{display:flex;gap:6px}.level button{font-size:14px}.play .stage{max-height:275px}.play canvas{margin-top:-1%}.play .logo{top:25%;max-width:53%}.play .logo h2{font-size:clamp(18px,3vw,34px)}.play .logo p{font:16px monospace}.caseTitle{margin-top:18px}.caseTitle h2{font-size:20px}details{margin:12px 0}summary{cursor:pointer}button small{display:block}button span{display:block}.panel h2{overflow-wrap:anywhere}
+@media(max-width:740px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr;gap:7px}.cards button{padding:11px;min-height:96px}.cards strong{font-size:15px}.cards span{font-size:12px}.panel{padding:14px}.config,.caseTitle{align-items:stretch;flex-direction:column;gap:4px}.level button{flex:1;text-align:center;padding:11px 6px}.go{width:100%}.stage canvas,.play canvas{width:145%;margin:0 0 0 -28%}.stage .logo{left:4%;top:20%;max-width:60%}.logo h1{font-size:9vw}.logo p,.play .logo p{font-size:12px}.logo small{font-size:10px}.play .logo h2{font-size:19px}header{padding:10px 0}header button{font-size:12px;padding:8px}.caseTitle h2{margin:2px 0}.caseTitle{margin-top:10px}.grid{gap:8px}.panel h2{font-size:19px}.choices button{font-size:15px;padding:11px}.tabs{margin:8px 0}.tabs button{padding:9px}.paper{margin:8px 0 12px}.line{font-size:14px}.grid .panel:nth-child(2){grid-row:1}.paper h2{font-size:16px}.play .grid{display:flex;flex-direction:column}.grid>*{width:100%}.play .grid .panel:first-child{order:2}.play .grid .panel:nth-child(2){order:1}.play .paper{padding:10px}.play .line{padding:5px 0}.play .barcode,.play .folderTitle{display:none}.play .panel{padding:11px}.play .tabs{margin-top:0}.play .note{margin-top:6px}.play .paper p{margin:4px 0}.play .grid{margin-top:8px}}
+</style>
+<header><a href="./#games"><b>L</b> LOWKEY LABS</a><div class="action"><button id="home"></button><button id="lang"></button></div></header>
+<main><div class="stage"><canvas width="560" height="148"></canvas><div class="logo"></div></div><div id="ui"></div></main>
+<script>
+const $=q=>document.querySelector(q),ui=$('#ui'),ctx=$('canvas').getContext('2d')
+let en=navigator.language.slice(0,2)!=='ru',pick=0,level=1,game=null,tab=0,screen='home',records={},save=null
+try{let d=JSON.parse(localStorage.getItem('ll.arrivals.1'));if(d){({en,pick,level,records,save}=d)}}catch{}
+function keep(){try{localStorage.setItem('ll.arrivals.1',JSON.stringify({en,pick,level,records,save}))}catch{}}
+const t=(ru,eng)=>en?eng:ru,L=s=>s.split('|')[+en]||s.split('|')[0],one=a=>a[Math.floor(Math.random()*a.length)],shuffle=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(a=>a[1])
+const cases=[
+['SFO','Сан-Франциско|San Francisco','Встреча семьи|Family reunion','Встречаю сестру|Meeting my sister','Mia Fox','Bay House','Семейное фото|Family photo','Пирс 8|Pier 8','Сестра перенесла встречу с утра на вечер.|My sister moved our meeting from morning to evening.','Вечером|In the evening'],
+['SMF','Сакраменто|Sacramento','Роботы на сцене|Robotics live','Показываю робота|Presenting a robot','Leo Park','Orchard Inn','Робот R-4|Robot R-4','Delta Lab','Из-за ремонта команда выступает во втором зале вместо первого.|Repairs moved the team from Hall 1 to Hall 2.','Зал 2|Hall 2'],
+['JFK','Нью-Йорк|New York','Премьера|Opening night','Еду на кинофестиваль|Attending a film festival','June Reed','Elm Hotel','Короткометражка|Short film','Atlas Cinema','Показ перенесли с субботы на воскресенье.|The screening moved from Saturday to Sunday.','В воскресенье|Sunday'],
+['SEA','Сиэтл|Seattle','Звуки океана|Ocean sounds','Записываю звуки моря|Recording ocean sounds','Noah Bell','Pine Lodge','Диктофон|Recorder','North Pier','Катер отменили. Теперь пишем звук на берегу.|The boat was cancelled. We will record on shore.','На берегу|On shore'],
+['BOS','Бостон|Boston','Звёздная ночь|Star watch','Участвую в школе астрономии|Joining an astronomy course','Ava Day','Maple Hall','Карта звёзд|Star chart','Luna Dome','Облака закрыли небо. Вместо открытой площадки идём в планетарий.|Clouds covered the sky. We switched from the rooftop to the planetarium.','Планетарий|Planetarium'],
+['ORD','Чикаго|Chicago','Большой финал|Grand final','Играю в шахматном турнире|Playing in a chess tournament','Kai Hill','Lake Suites','Шахматные часы|Chess clock','Rook Club','Вместо одиночных партий в финале будут командные.|The final switched from individual to team games.','Командные партии|Team games']]
+const prompts=['Когда вы встретитесь?|When will you meet?','В каком зале выступление?|Which hall is hosting the show?','Когда показ?|When is the screening?','Где будет запись?|Where will you record?','Куда перенесли занятие?|Where is the session now?','Какой формат финала?|What is the final format?']
+const distract=[['Утром|In the morning','Днём|At noon'],['Зал 1|Hall 1','Зал 3|Hall 3'],['В субботу|Saturday','В пятницу|Friday'],['На катере|On a boat','В студии|In a studio'],['Открытая площадка|Rooftop','Библиотека|Library'],['Личные партии|Individual games','Сеанс одновременной игры|Simultaneous exhibition']]
+const names=['Alex Lake','Sam Rivers','Jo West','Lou Moss','Ali Frost','Kim Moss','Remy Snow','Robin Green']
+const docs=['Паспорт|Passport','Билет|Ticket','Письмо|Letter','Бронь|Booking','Новости|Updates']
+const levels=['Легко|Easy','Обычно|Normal','Сложно|Hard']
+function start(){let day=2+Math.floor(Math.random()*10),stay=one([4,5,6,7,8,9]),delta=one([1,2]),id=pick
+game={id,l:level,day,stay,delta,name:one(names),flight:one(['AX','LK','NW'])+one([104,326,571,782]),room:one([201,307,415,509]),i:0,errors:0,log:[],order:[],feedback:null}
+let g=game;g.order=[0,1,...shuffle([2,3,4,5]).slice(0,level+2),6,...(level?[7,8]:[]),...(level===2?[9,10]:[])]
+g.options=g.order.map(k=>shuffle([0,1,2]));tab=0;screen='play';render();scrollTo(0,0)}
+function info(g){
+let c=cases[g.id],end=g.day+g.stay,updated=g.l&&g.i>=g.order.indexOf(7),newEnd=end+g.delta
+let date=n=>t(n+' мая','May '+n),nights=n=>t(n+(n===1?' ночь':n<5?' ночи':' ночей'),n+(n===1?' night':' nights')),field=(k,v)=>'<div class="line"><span>'+k+'</span><b>'+v+'</b></div>'
+let sheets=[field(t('Имя','Name'),g.name)+field(t('Поездка','Trip'),c[0])+'<p>✦ '+t('Игровой документ','Game document')+'</p>',field(t('Рейс','Flight'),g.flight)+field(t('Прибытие','Arrival'),L(c[1])+' · '+date(g.day))+field(t('Обратно','Return'),date(end))+(updated?'<small class="bad">'+t('Обновлено — см. новости','Updated — see updates')+'</small>':''),'<p>'+L(c[3])+' · '+L(c[7])+'</p>'+field(t('Контакт','Contact'),c[4])+field(t('Беру с собой','Packing'),L(c[6]))+'<p>'+L(c[8])+'</p>',field(t('Отель','Hotel'),c[5])+field(t('Комната','Room'),g.room)+field(t('Заезд','Check-in'),date(g.day))+field(t('Выезд','Check-out'),date(end)),updated?'<p>'+t('Изменение расписания. Обратный рейс теперь','Schedule change. Your return flight is now on')+' <b>'+date(newEnd)+'</b>. '+t('Старая бронь действует до','Your original room is booked until')+' '+date(end)+'.</p>':'']
+let other=(j)=>[0,1,2].map(n=>L(cases[(g.id+n+6)%6][j]))
+let q=[
+['Покажите паспорт, пожалуйста.|May I see your passport?',0,[0,1,2].map(i=>L(docs[i]))],
+['Какой документ подтверждает рейс?|Which document lists your flight?',1,[1,3,2].map(i=>L(docs[i]))],
+['Цель вашей поездки?|What brings you here?',2,other(3)],
+['Кто ваш контакт в городе?|Who is your local contact?',2,other(4)],
+['Где вы остановитесь?|Where will you stay?',3,other(5)],
+['Что вы взяли для поездки?|What did you pack for this trip?',2,other(6)],
+[prompts[g.id],2,[L(c[9]),...distract[g.id].map(L)]],
+['Когда теперь обратный рейс?|When is your updated return flight?',4,[newEnd,end,newEnd+1].map(date)],
+['Сколько всего ночей займёт поездка?|How many nights will you spend here in total?',4,[g.stay+g.delta,g.stay,g.stay+g.delta+1].map(nights)],
+['На сколько ночей нужно продлить бронь?|How many extra nights do you need to book?',4,[g.delta,3-g.delta,3].map(nights)],
+['Назовите рейс и номер комнаты.|Can you confirm your flight and room?',1,[g.flight+' / '+g.room,g.flight+' / '+(g.room+1),g.flight.slice(0,-1)+'9 / '+g.room]]]
+return {sheets,q:q[g.order[g.i]],updated,all:q}}
+function btn(a,label,cl=''){return '<button data-a="'+a+'" class="'+cl+'">'+label+'</button>'}
+function render(){document.documentElement.lang=en?"en":"ru";
+let g=game,home=screen==='home',c=cases[home?pick:g.id];$('main').className=home?'':'play';$('#home').textContent=t('Поездки','Trips');$('#lang').textContent=en?'RU':'EN'
+$('.logo').innerHTML=home?'<small>✈ &nbsp; UNITED STATES / '+c[0]+'</small><h1>ARRIVALS</h1><p>'+t('Твоя очередь у стойки','Your turn at the desk')+'</p>':'<small>USA &nbsp; / &nbsp; '+c[0]+' &nbsp; · &nbsp; '+L(levels[g.l])+'</small><h2>'+L(c[1])+'</h2><p>'+g.name+' · '+g.flight+'</p>';paint()
+if(home){
+ui.innerHTML='<div class="row caseTitle"><h2>'+t('Выбери поездку','Choose a trip')+'</h2><small>'+Object.keys(records).length+' / 18 '+t('ШТАМПОВ','STAMPS')+'</small></div>'+(save?'<div class="row panel"><b>'+L(cases[save.id][2])+' · '+save.i+'/'+save.order.length+'</b>'+btn('resume',t('Продолжить','Resume')+' →')+'</div>':'')+'<div class="cards">'+cases.map((x,i)=>btn('c'+i,'<small>'+x[0]+' / '+L(x[1])+'</small><strong>'+L(x[2])+'</strong><span>'+(records[i+'-'+level]?'✓ '+records[i+'-'+level]+' / 100':L(x[3]))+'</span>',i===pick?'on':'')).join('')+'</div><div class="panel"><div class="row config"><div class="level">'+levels.map((v,i)=>btn('l'+i,L(v),i===level?'on':'')).join('')+'</div>'+btn('start',t('Начать поездку','Start trip')+' ↗','go')+'</div><p class="note">'+[t('5 вопросов · Подсказки · 3 ошибки допустимы','5 questions · Hints · 3 mistakes allowed'),t('8 вопросов · Изменение рейса · 2 ошибки допустимы','8 questions · Flight change · 2 mistakes allowed'),t('11 вопросов · Сверка нескольких документов · 1 ошибка допустима','11 questions · Cross-check documents · 1 mistake allowed')][level]+'</p><div class="sub">'+t('Ты играешь за пассажира. Открывай документы и отвечай по своей истории. Собери штамп для каждой поездки на каждом уровне.','Play as the passenger. Read your documents and answer from your story. Collect a stamp for every trip at each level.')+(save?t(' Новая поездка заменит текущую.',' A new trip replaces the current one.'):'')+'</div></div><p class="note">'+t('Все истории и правила вымышлены. Игра не моделирует реальные решения о въезде.','All stories and rules are fictional. The game does not predict real entry decisions.')+'</p>'
+}else if(screen==='play'){
+save=g;let {q,sheets,updated}=info(g),[question,src,answers]=q,n=g.order.length,k=g.order[g.i],f=g.feedback
+let clue=k===8?t('Вычти дату прибытия из новой даты вылета.','Subtract the arrival date from the new return date.'):k===9?t('Сравни дату выезда из отеля с новым рейсом.','Compare hotel checkout with the updated flight.'):k===10?t('Сверь билет и бронь.','Compare ticket and booking.'):t('Источник — ','Source — ')+L(docs[src])
+ui.innerHTML='<div class="grid"><section class="panel"><div class="row"><small>'+t('ОФИЦЕР','OFFICER')+' · M. RIVERA</small><small>'+(g.i+1)+' / '+n+'</small></div><div class="bar"><div style="width:'+100*(g.i+1)/n+'%"></div></div><h2>'+L(question)+'</h2>'+(f?'<p class="'+(f.ok?'ok':'bad')+'" role="status">'+(f.ok?t('Верно','Correct'):t('Есть расхождение','Mismatch'))+' · '+answers[0]+'</p><p>'+clue+'</p>'+btn('next',g.errors>3-g.l||g.i===n-1?t('Результат','Result'):t('Дальше →','Continue →'),'go'):'<p class="sub">'+(!g.l?clue:t('Выбери ответ по документам','Choose an answer from your documents'))+'</p><div class="choices">'+g.options[g.i].map((v,i)=>btn('a'+v,'<i>'+String.fromCharCode(65+i)+'</i>'+answers[v])).join('')+'</div>')+'<div class="note">'+t('Ошибок допущено','Mistakes made')+' · '+g.errors+' / '+(3-g.l)+'</div></section><section class="panel"><small class="folderTitle">'+t('ПАПКА ПАССАЖИРА','PASSENGER FILE')+'</small><div class="tabs">'+docs.slice(0,updated?5:4).map((v,i)=>btn('d'+i,(i===4?'● ':'')+L(v),i===tab?'on':'')).join('')+'</div><div class="paper"><h2>'+L(docs[tab]).toUpperCase()+' &nbsp; / '+c[0]+'</h2>'+sheets[tab]+'<div class="barcode"></div></div></section></div>'
+}else{
+let won=g.errors<=3-g.l,score=Math.round((g.log.length-g.errors)*100/g.order.length),all=info(g).all
+ui.innerHTML='<section class="panel" style="margin-top:14px"><div class="stamp '+(won?'':'bad')+'">'+(won?'ARRIVED':'REVIEW')+' · '+c[0]+'</div><h2>'+(won?t('Добро пожаловать в США!','Welcome to the USA!'):t('Проверка не пройдена','Check incomplete'))+'</h2><p>'+L(c[2])+' · '+score+' / 100 · '+t('Верно','Correct')+' '+(g.log.length-g.errors)+' / '+g.order.length+'</p><div class="action">'+btn('again',t('Переиграть','Retry'),'go')+btn('trips',t('Другой маршрут','Other trips'))+'</div><details open><summary>'+t('Разбор поездки','Trip review')+'</summary>'+g.log.map(([k,v])=>'<p><b class="'+(v?'bad':'ok')+'">'+(v?'× ':'✓ ')+L(all[k][0])+'</b><br>'+(v?all[k][2][v]+' → ':'')+all[k][2][0]+'</p>').join('')+'</details></section>'
+}keep()}
+function home(){screen='home';render();scrollTo(0,0)}
+$('#home').onclick=home;$('#lang').onclick=()=>{en=!en;render()}
+ui.onclick=e=>{let a=e.target.closest('button')?.dataset.a;if(!a)return;let g=game,j=+a.slice(1)
+if(a==='start'||a==='again')return start()
+if(a==='trips')return home()
+if(a==='resume'){game=save;pick=save.id;level=save.l;screen='play';tab=0}
+else if(a==='next'&&g.feedback){if(g.errors>3-g.l||g.i===g.order.length-1){screen='end';save=null;if(g.errors<=3-g.l){let key=g.id+'-'+g.l;records[key]=Math.max(records[key]||0,Math.round(100*(1-g.errors/g.order.length)))}}
+else{g.i++;g.feedback=null;if(g.order[g.i]===7)tab=4}scrollTo(0,0)}
+else if(a[0]==='c')pick=j
+else if(a[0]==='l')level=j
+else if(a[0]==='d')tab=j
+else if(a[0]==='a'&&!g.feedback){g.feedback={ok:j===0};g.log.push([g.order[g.i],j]);if(j)g.errors++}
+render()}
+function paint(){
+let C=ctx,r=(x,y,w,h,c)=>{C.fillStyle=c;C.fillRect(x,y,w,h)},txt=(x,y,s,c,n=6)=>{C.fillStyle=c;C.font='bold '+n+'px monospace';C.fillText(s,x,y)}
+let id=screen==='home'?pick:game.id,sky=[['#41739a','#ffbe77'],['#6777b0','#ff9b62'],['#354267','#db7478'],['#467b90','#b9d5c9'],['#26325e','#ab7ca8'],['#584e86','#ee986a']][id],grad=C.createLinearGradient(0,0,0,105);grad.addColorStop(0,sky[0]);grad.addColorStop(1,sky[1]);r(0,0,560,148,grad)
+for(let i=0;i<18;i++)r(i*97%560,12+i*23%62,23+i%4*9,2,'#fff0cd35')
+for(let i=-15;i<=15;i++){let w=Math.round(Math.sqrt(225-i*i));r(302-w,63+i,w*2,1,'#ffe7a0')}
+for(let i=0;i<58;i++){let x=i*10,h=6+(i*73+id*7)%27;r(x,108-h,10,h,'#465675');for(let j=1;j<h/4;j++)r(x+2,108-j*4,3,1,'#f8c585')}
+r(0,105,560,32,'#44516a');r(0,109,560,2,'#ffdda5')
+for(let i=0;i<50;i++)r(i*13,115,6,1,'#ffd594')
+for(let x of [10,179,345,495,550]){r(x,0,8,126,'#1c334b');r(x+8,0,2,126,'#91a4ae')}
+r(0,0,560,8,'#162740');r(0,7,560,1,'#b2bfc9')
+let x=244,y=61;r(x,y,39,3,'#243853');r(x+5,y-2,30,2,'#243853');for(let i=0;i<10;i++){r(x+4-i/2|0,y-i,4,1,'#243853');r(x+20-i,y+3+i,5,1,'#243853')}
+let shade=C.createLinearGradient(0,0,335,0);shade.addColorStop(0,'#0c1b30f5');shade.addColorStop(.65,'#0c1b30bb');shade.addColorStop(1,'#0c1b3000');r(0,0,335,148,shade)
+r(362,0,4,15,'#253443');r(476,0,4,15,'#253443');r(355,11,134,22,'#12233b');r(355,31,134,2,'#ffb54a');txt(362,25,'↘  ARRIVALS   /   0'+(id+1),'#ffce72',10)
+C.save();C.translate(400,37)
+let ink='#172339',skin='#d99365',light='#ffc492',blue='#34577c'
+r(-41,49,82,43,ink);r(-33,44,66,40,ink);r(-38,52,76,35,blue);r(-29,47,58,41,blue);r(-13,41,26,13,skin);r(-17,48,34,7,'#98b5cd');r(-8,52,16,8,'#98b5cd');r(-4,54,8,33,ink);r(-20,6,40,32,ink);r(-14,34,28,11,ink);r(-9,44,18,3,ink);r(-22,22,44,10,skin);r(-17,9,34,27,skin);r(-13,15,28,24,light);r(-10,37,20,6,light);r(-19,7,38,10,ink);r(-15,2,30,7,ink);r(-10,0,20,5,ink);r(-18,4,33,6,'#223f61');r(-22,10,44,4,'#f7b854');r(-24,14,48,4,ink);r(-3,5,6,6,'#ffcf69')
+for(let i of [-11,5]){r(i,21,8,2,ink);r(i+2,25,4,4,ink);r(i+2,25,1,1,'white')}
+r(-2,28,3,4,skin);r(-4,35,9,2,ink);r(-30,62,16,6,ink);txt(-29,67,'MR','#ffcf69');r(16,61,9,8,'#f4ab4b');r(18,69,5,2,'#ffcf69');r(19,62,3,5,'#fff2b0');r(31,54,3,30,ink);r(-34,54,3,30,ink);C.restore()
+r(0,123,560,25,'#643e39');r(0,123,560,4,'#d49056');r(0,143,560,5,'#2b2632')
+r(290,80,68,42,'#162438');r(293,83,62,35,'#2c4057');r(319,120,10,11,'#142033');r(302,129,44,4,'#122136');r(321,97,7,7,'#526578')
+r(447,118,14,10,'#1e3149');r(450,109,8,12,'#813b2e');r(447,107,14,7,'#ca6242');r(478,124,40,8,'#d8c9a8');r(473,122,40,6,'#f6edd7');r(384,125,30,12,'#182e50');r(395,128,7,5,'#f3bd61')
+}
+if(!save?.order)save=null
+render()
+</script></html>

@@ -10,7 +10,8 @@ canvas{display:block;width:100%;border-radius:10px;background:#08121e}#chart{hei
 h2,h3,p{margin:0}h2{font-size:19px;letter-spacing:-.03em}h3{font-size:15px}p{font-size:14px;color:var(--dim)}label{display:block;font-size:13px;color:#d2ddec}label select,label input[type=number]{width:100%;margin-top:5px;color:#fff}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}output{color:var(--a)}.tune{display:grid;gap:5px;border-block:1px solid var(--line);padding:10px 0}.tune label{display:grid;grid-template-columns:96px 1fr 30px;gap:6px;align-items:center}.tune output{text-align:right}.minor{font-size:12px;padding:6px 9px;background:none;color:var(--dim)}.status{margin-top:11px;min-height:22px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.status b{font-size:14px}.salmon{color:var(--b)}#series{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}#series i{height:8px;border-radius:2px}dialog{color:#edf3fd;width:min(92vw,520px);padding:24px}dialog::backdrop{background:#02070dcc;backdrop-filter:blur(5px)}dialog p{margin:15px 0;line-height:1.6}dialog button{width:100%}#summary{font-size:14px}#summary:empty,#series:empty{display:none}.legend{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0 0;font-size:12px;color:var(--dim)}.legend b{color:#ffdc79}#note{font-size:12px}.head span{text-align:right}
 @media(max-width:940px){.layout{grid-template-columns:1fr}aside{grid-template-columns:repeat(2,minmax(0,1fr))}aside>*{grid-column:1/-1}.tune label{grid-template-columns:102px minmax(0,1fr) 35px}main{max-width:800px}}
 @media(max-width:570px){main{padding:0 10px 22px}header{padding:10px 0}.head{margin:17px 2px}.head span{font-size:10px}h1{font-size:clamp(26px,7.7vw,42px)}section{padding:9px}aside{padding:14px}.team{gap:5px;font-size:12px}.team strong{font-size:22px}.clock{font-size:12px}.clock small,small{font-size:10px}.tools{gap:5px}.tools button,.tools select{font-size:12px;padding:11px 6px}.tools .primary{flex:2.5}.tools select{width:58px}.score{margin-bottom:7px}#chart{height:40px}.legend{gap:8px;font-size:11px}.layout{gap:10px}.status{gap:4px}.status b{font-size:12px}header button{padding:8px}a{font-size:11px}.tune input{height:30px}}
-#missions{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:13px}#missions button{padding:8px 1px;font-size:12px;color:var(--dim)}#missions .won{color:#ffdc79}#missions .chosen{border-color:var(--b)}
+#profiles{display:grid;gap:9px}#profiles p{border-left:2px solid var(--a);padding-left:9px;font-size:14px;color:#c4d1e2}#profiles p:last-child{border-color:var(--b)}#profiles strong{color:var(--a);margin-right:6px}#profiles p:last-child strong{color:var(--b)}#note{color:#ffdc79;font-size:13px}#note:empty,#tune:empty{display:none}#guide strong{color:var(--a)}select{color-scheme:dark}
+
 @media(min-width:941px) and (max-height:960px){.head{margin:14px 0}h1{font-size:42px}header{padding:8px 0}#field{max-width:max(490px,calc((100vh - 320px)*1.54545));margin:auto}.score{margin-bottom:6px}#chart{height:38px}.legend{margin-top:5px}section{padding:12px}.head span{font-size:14px}}
 </style></head><body><main>
 <header><a href="./"><b>L</b>LOWKEY LABS</a><nav><button id="help"></button><button id="lang"></button></nav></header>
@@ -23,14 +24,15 @@ h2,h3,p{margin:0}h2{font-size:19px;letter-spacing:-.03em}h3{font-size:15px}p{fon
 <canvas id="chart" width="1020" height="80"></canvas>
 <input id="seek" type="range" min="0" max="96" value="0">
 <div class="legend" id="legend"></div>
-<div id="missions"></div>
+
 </section>
 <aside>
 <div class="row"><h2 id="title"></h2><button id="defaults" class="minor"></button></div>
 <div class="pair"><label><span id="arena"></span><select id="map"><option>Orbit</option><option>Split</option><option>Arcade</option></select></label><label><span id="code"></span><input id="seed" type="number" min="1" max="999999" value="2026"></label></div>
-<div class="pair"><label><em id="player"></em><select id="bot"></select></label><label><span class="salmon" id="rival"></span><select id="opp"></select></label></div>
-<div class="tune" id="tune"></div>
+<div class="pair"><label><em id="player"></em><select id="bot" aria-describedby="mine"></select></label><label><span class="salmon" id="rival"></span><select id="opp" aria-describedby="theirs"></select></label></div>
+<div id="profiles" aria-live="polite"><p id="mine"></p><p id="theirs"></p></div>
 <p id="note"></p>
+<div class="tune" id="tune"></div>
 <button id="next"></button>
 <button id="batch"></button>
 <div id="series"></div><div id="summary" aria-live="polite"></div>
@@ -82,13 +84,19 @@ function match(B,types,custom,seed,record=true,weights=neural){
 const $=id=>document.getElementById(id),get=(k,d)=>{try{return JSON.parse(localStorage.getItem('arena-v1-'+k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem('arena-v1-'+k,JSON.stringify(v))}catch{}}
 let ru=get('ru',navigator.language.startsWith('ru')),L=(r,e)=>ru?r:e,colors=['#55f2dc','#ff836d'],medals=new Set(get('cups',[])),weights=get('tune',presets[0].slice()),B,frames,tick=0,playing=false,stamp=0,view=0,report=[],running=false,version=0
 let labels=()=>[L('Свой','Custom'),'Scout','Fang','Atlas','Neuron']
-let tips=()=>[L('Ползунки задают вес каждого фактора. Меняй по одному и сравнивай результат серии.','Adjust one weight at a time and compare series results.'),L('Ищет свободные клетки и избегает длинных маршрутов.','Prefers open territory and short routes.'),L('Преследует противника и перекрашивает его клетки.','Chases the opponent and steals territory.'),L('Охотится за узлами и держится подальше от соперника.','Prioritizes nodes and avoids the opponent.'),L('Нейросеть 6–5–1 оценивает цели. Веса получены эволюционным отбором за 22 поколения.','A 6–5–1 network scores targets. Weights evolved over 22 generations.')]
+let tips=()=>[
+ L('Настрой шесть приоритетов ползунками ниже. Чем выше вес, тем сильнее он влияет на выбор цели.','Set six priorities below. Higher weights have more influence on the next target.'),
+ L('Ищет ближайшие свободные клетки. Редко отбирает территорию у соперника.','Looks for nearby unclaimed tiles. Rarely goes after enemy territory.'),
+ L('Преследует соперника и перекрашивает клетки за ним.','Chases the rival and takes over the tiles in its wake.'),
+ L('Стремится захватить золотые узлы и держится подальше от соперника.','Targets gold nodes and keeps its distance from the rival.'),
+ L('Выбирает цель с помощью обученной нейросети. Учитывает захват клеток, узлы, положение соперника и свой недавний маршрут.','Uses a trained neural network to weigh tile captures, nodes, rival position and its recent path.')]
 const types=()=>[$('bot').selectedIndex,$('opp').selectedIndex+1],seed=()=>Number($('seed').value),map=()=>$('map').selectedIndex
 function language(){
  document.documentElement.lang=ru?'ru':'en'
  for(let [key,r,e] of [['lang','EN','RU'],['help','Правила','Rules'],['arena','Арена','Arena'],['code','Код матча','Match seed'],['player','Твой бот','Your bot'],['rival','Соперник','Opponent'],['title','Стратегия','Strategy'],['defaults','Сбросить','Defaults'],['next','Другой код ↗','Shuffle seed ↗'],['rt','Как победить','How to win']])$(key).textContent=L(r,e)
  $('legend').innerHTML=L('<span>◆ Дрон</span><span><b>◎</b> Узел · 8 очков</span><span>┄ Цель бота</span><span>График · счёт</span>','<span>◆ Drone</span><span><b>◎</b> Node · 8 points</span><span>┄ Bot target</span><span>Chart · score</span>')
  $('guide').innerHTML=(ru?['Настрой бирюзового бота и запусти матч. Побеждает тот, у кого больше очков после 96 ходов. Каждая клетка стоит 1 очко, золотой узел — 8. Считаются только владения в конце.','Боты одновременно делают шаг и красят свою клетку и четыре соседние. Каждые 12 ходов импульс увеличивает радиус до двух клеток по горизонтали и вертикали в сумме. Стены не красятся. На пересечении зон сохраняется прежний цвет.','Каждый ход бот выбирает цель в пределах восьми шагов и идёт к ней по кратчайшему пути. «Дистанция» штрафует далёкие цели, «Новизна» поощряет шаги по давно не посещённым клеткам, «Погоня» притягивает к сопернику.','Собери 12 наград своим настраиваемым ботом — победи каждого соперника на каждой карте. Перематывай матч для разбора. Серия проверяет 12 последовательных кодов со сменой сторон, без наград.']:['Tune the mint bot and start. Most points after 96 turns wins. A tile is worth 1, a gold node 8. Only final territory counts.','Both agents move simultaneously, painting their tile and four neighbors. Every 12 turns a pulse reaches a Manhattan distance of two. Walls cannot be painted. Overlapping areas retain their previous color.','Every turn a bot selects a target within eight steps and follows a shortest path. Distance penalizes long routes, novelty favors less recent steps, pursuit rewards proximity to the opponent.','Earn 12 trophies by beating each rival on every map with Custom. Scrub the timeline to review. Series tests 12 consecutive seeds from both sides, without trophies.']).map(v=>'<p>'+v+'</p>').join('')
+ $('guide').innerHTML+='<h3>'+L('Поведение ботов','Bot behavior')+'</h3>'+tips().map((tip,i)=>'<p><strong>'+labels()[i]+'</strong> '+tip+'</p>').join('')+'<p>'+L('Нейросеть Neuron прошла 22 поколения отбора. Во время матча её веса фиксированы. Звезда в списке соперников отмечает победу на выбранной арене.','Neuron evolved over 22 generations. Its weights stay fixed during play. A star in the opponent list marks a win on this arena.')+'</p>'
  for(let key of ['bot','opp']){let i=Math.max(0,$(key).selectedIndex);$(key).innerHTML=labels().slice(key==='opp'?1:0).map(v=>'<option>'+v+'</option>').join('');$(key).selectedIndex=i}
  $('seek').ariaLabel=L('Ход','Turn');$('step').title=L('Один ход','Step');$('reset').title=L('В начало','Rewind')
  controls();summary()
@@ -98,14 +106,17 @@ function controls(){
  if(a===0)(ru?['Свободные','Перехват','Узлы','Погоня','Новизна','Дистанция']:['Free tiles','Steal','Nodes','Pursuit','Novelty','Distance']).forEach((name,i)=>{
  let label=document.createElement('label');label.innerHTML=name+'<input type="range" min="'+(i===3?-2:0)+'" max="3" step=".05" value="'+weights[i]+'"><output>'+weights[i].toFixed(2)+'</output>'
  let el=label.querySelector('input');el.oninput=()=>{label.lastChild.value=(weights[i]=+el.value).toFixed(2);save('tune',weights);if(playing){pause();show()}};el.onchange=setup;$('tune').append(label)})
- else $('tune').innerHTML='<p>'+tips()[a]+'</p>'
- $('you').textContent=labels()[a];$('enemy').textContent=labels()[b];$('note').textContent=(a?'':tips()[0]+' ')+labels()[b]+' · '+tips()[b]
+ $('you').textContent=labels()[a];$('enemy').textContent=labels()[b]
+ $('mine').innerHTML='<strong>'+labels()[a]+'</strong>'+tips()[a]
+ $('theirs').innerHTML='<strong>'+labels()[b]+'</strong>'+tips()[b]
+ $('note').textContent=a===2&&b===2?L('Fang × Fang · Оба бота преследуют друг друга и могут ходить по кругу, отбирая одни и те же клетки.','Fang × Fang · Both bots chase each other and may loop as they reclaim the same tiles.'):''
+ markWins()
  $('batch').textContent=running?L('Остановить серию','Stop series'):L('Серия · 24 матча','Series · 24 matches')
 }
 function setup(){
  pause();view=0;complete=true;version++;running=false;report=[];summary()
  $('seed').value=Math.min(999999,Math.max(1,Math.floor(seed()||1)))
- B=board(map(),seed());frames=match(B,types(),weights,seed());tick=0;controls();missions();show()
+ B=board(map(),seed());frames=match(B,types(),weights,seed());tick=0;controls();show()
 }
 const field=$('field'),ctx=field.getContext('2d'),chart=$('chart').getContext('2d')
 function point(i){return [(i%W+.5)*80,(Math.floor(i/W)+.5)*80]}
@@ -134,14 +145,10 @@ function render(u=1){
  c.translate(x,y);c.rotate(tick?Math.atan2(y-py,x-px):(s?Math.PI:0));c.shadowColor=col;c.shadowBlur=22;c.fillStyle='#081521';c.beginPath();c.arc(0,0,29,0,7);c.fill();ring(0,0,29,col,5);c.shadowBlur=0;c.fillStyle=col;c.beginPath();c.moveTo(20,0);c.lineTo(-12,-16);c.lineTo(-6,0);c.lineTo(-12,16);c.closePath();c.fill();c.restore()
  }
 }
-function missions(){
- $('missions').replaceChildren()
- for(let i=1;i<=4;i++){
- let b=document.createElement('button');b.textContent=(medals.has(map()*4+i)?'★ ':'☆ ')+labels()[i]
- b.className=(medals.has(map()*4+i)?'won ':'')+(types()[1]===i?'chosen':'')
- b.onclick=()=>{$('opp').selectedIndex=i-1;$('bot').selectedIndex=0;setup()}
- $('missions').append(b)
- }
+function markWins(){
+ Array.from($('opp').options).forEach((option,i)=>{
+  option.textContent=labels()[i+1]+(medals.has(map()*4+i+1)?' ★':'')
+ })
 }
 function show(){
  let f=frames[tick],[a,b]=f.scores,[p,q]=types(),key=map()*4+q
@@ -161,7 +168,7 @@ function show(){
 let raf=0;function pause(){playing=false;stamp=0;cancelAnimationFrame(raf)}
 function advance(n=1){
  tick=Math.min(T,tick+n);view=Math.max(tick,view)
- if(tick===T){pause();if(types()[0]===0&&frames[T].scores[0]>frames[T].scores[1]&&complete){medals.add(map()*4+types()[1]);save('cups',[...medals]);missions()}}
+ if(tick===T){pause();if(types()[0]===0&&frames[T].scores[0]>frames[T].scores[1]&&complete){medals.add(map()*4+types()[1]);save('cups',[...medals]);markWins()}}
  show()
 }
 let complete=true

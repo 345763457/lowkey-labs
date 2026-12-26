@@ -1,0 +1,199 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Neural Arena · LOWKEY LABS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#edf3fd;background:radial-gradient(ellipse at 22% 0,#152536,transparent 55%),#090e16;min-height:100vh;font:15px/1.45 system-ui,sans-serif;--a:#55f2dc;--b:#ff836d;--dim:#9eafc6;--line:#293749;--panel:#101a27}
+main{max-width:1240px;margin:auto;padding:0 26px 40px}header,.row,.score,.tools,nav{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:15px 0;border-bottom:1px solid var(--line)}a{color:inherit;text-decoration:none;font:bold 13px monospace;letter-spacing:1px}a b{background:#d4fc57;color:#121a22;padding:6px 9px;margin-right:8px}
+button,select,input{color:inherit;background:#1a2738;border:1px solid #344359;border-radius:8px;font:600 14px system-ui;padding:10px;min-width:0;cursor:pointer;touch-action:manipulation}button:hover,select:hover{border-color:var(--a)}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--a)}.primary{background:var(--a);color:#04221d;border-color:transparent;font-weight:850}.primary:hover{background:#a1fff2}
+h1{font:950 clamp(33px,5vw,64px)/1 Arial,sans-serif;letter-spacing:-.075em;margin:0}em{color:var(--a);font-style:normal}.head{margin:25px 0 20px}.head span,.mono,small,output{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.04em;color:var(--dim)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:16px;align-items:start}section,aside,dialog{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px;min-width:0}aside{display:grid;gap:13px}.score{margin-bottom:12px}.team{display:flex;align-items:center;gap:10px;color:var(--a);font-weight:800}.team:last-child{color:var(--b)}.team strong{font:800 32px monospace}.clock{text-align:center;font:bold 15px monospace}.clock small{display:block}
+canvas{display:block;width:100%;border-radius:10px;background:#08121e}#chart{height:58px;margin-top:10px}input[type=range]{width:100%;padding:0;margin:0;accent-color:var(--a);display:block;height:23px;cursor:ew-resize}
+.tools{margin:8px 0 0}.tools button{flex:1}.tools .primary{flex:3}.tools select{max-width:80px}
+h2,h3,p{margin:0}h2{font-size:19px;letter-spacing:-.03em}h3{font-size:15px}p{font-size:14px;color:var(--dim)}label{display:block;font-size:13px;color:#d2ddec}label select,label input[type=number]{width:100%;margin-top:5px;color:#fff}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}output{color:var(--a)}.tune{display:grid;gap:5px;border-block:1px solid var(--line);padding:10px 0}.tune label{display:grid;grid-template-columns:96px 1fr 30px;gap:6px;align-items:center}.tune output{text-align:right}.minor{font-size:12px;padding:6px 9px;background:none;color:var(--dim)}.status{margin-top:11px;min-height:22px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.status b{font-size:14px}.salmon{color:var(--b)}#series{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}#series i{height:8px;border-radius:2px}dialog{color:#edf3fd;width:min(92vw,520px);padding:24px}dialog::backdrop{background:#02070dcc;backdrop-filter:blur(5px)}dialog p{margin:15px 0;line-height:1.6}dialog button{width:100%}#summary{font-size:14px}#summary:empty,#series:empty{display:none}.legend{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0 0;font-size:12px;color:var(--dim)}.legend b{color:#ffdc79}#note{font-size:12px}.head span{text-align:right}
+@media(max-width:940px){.layout{grid-template-columns:1fr}aside{grid-template-columns:1fr 1fr}aside>*{grid-column:1/-1}.tune label{grid-template-columns:118px 1fr 35px}main{max-width:800px}}
+@media(max-width:570px){main{padding:0 10px 22px}header{padding:10px 0}.head{margin:17px 2px}.head span{font-size:10px}h1{font-size:clamp(26px,7.7vw,42px)}section{padding:9px}aside{padding:14px}.team{gap:5px;font-size:12px}.team strong{font-size:22px}.clock{font-size:12px}.clock small,small{font-size:10px}.tools{gap:5px}.tools button,.tools select{font-size:12px;padding:11px 6px}.tools .primary{flex:2.5}.tools select{width:58px}.score{margin-bottom:7px}#chart{height:40px}.legend{gap:8px;font-size:11px}.layout{gap:10px}.status{gap:4px}.status b{font-size:12px}header button{padding:8px}a{font-size:11px}.tune input{height:30px}}
+#missions{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:13px}#missions button{padding:8px 1px;font-size:12px;color:var(--dim)}#missions .won{color:#ffdc79}#missions .chosen{border-color:var(--b)}
+</style></head><body><main>
+<header><a href="./"><b>L</b>LOWKEY LABS</a><nav><button id="help"></button><button id="lang"></button></nav></header>
+<div class="head row"><h1>NEURAL <em>ARENA</em></h1><span id="cups"></span></div>
+<div class="layout"><section>
+<div class="score"><div class="team"><span id="you"></span><strong id="a"></strong></div><div class="clock"><span id="time"></span><small id="pulse"></small></div><div class="team"><strong id="b"></strong><span id="enemy"></span></div></div>
+<canvas id="field" width="1360" height="880"></canvas>
+<div class="status"><b id="state" aria-live="polite"></b><small id="counts"></small></div>
+<canvas id="chart" width="1020" height="80"></canvas>
+<input id="seek" type="range" min="0" max="96" value="0">
+<div class="tools"><button id="go" class="primary"></button><button id="step">+1</button><select id="speed" aria-label="Speed"><option>0.5×</option><option selected>1×</option><option>2×</option><option>5×</option></select><button id="reset">↺</button></div>
+<div class="legend" id="legend"></div>
+<div id="missions"></div>
+</section>
+<aside>
+<div class="row"><h2 id="title"></h2><button id="defaults" class="minor"></button></div>
+<div class="pair"><label><span id="arena"></span><select id="map"><option>Orbit</option><option>Split</option><option>Arcade</option></select></label><label><span id="code"></span><input id="seed" type="number" min="1" max="999999" value="2026"></label></div>
+<div class="pair"><label><em id="player"></em><select id="bot"></select></label><label><span class="salmon" id="rival"></span><select id="opp"></select></label></div>
+<div class="tune" id="tune"></div>
+<p id="note"></p>
+<button id="next"></button>
+<button id="batch"></button>
+<div id="series"></div><div id="summary" aria-live="polite"></div>
+</aside></div>
+<dialog id="rules"><h2 id="rt"></h2><div id="guide"></div><button id="ok" class="primary">OK</button></dialog>
+</main><script>
+'use strict'
+const W=17,H=11,N=W*H,T=96,mid=93,xy=i=>[i%W,Math.floor(i/W)],dist=(a,b)=>Math.abs(a%W-b%W)+Math.abs((a/W|0)-(b/W|0)),cells=Array.from({length:N},(_,i)=>i),adj=cells.map(i=>[i-1,i+1,i-W,i+W].filter(j=>j>=0&&j<N&&dist(i,j)==1)),area=cells.map(i=>[i,...adj[i]])
+function rng(s){return ()=>((s=Math.imul(1664525,s)+1013904223>>>0)/4294967296)}
+function board(m,seed){
+ let walls=new Set(),add=i=>{walls.add(i);walls.add(N-1-i)},rand=rng(seed),nodes=[mid,38,148,46,140]
+ for(let i=0;i<mid;i++){let [x,y]=xy(i)
+ if(m===0&&((x===5||x===11)&&y>=3&&y<=5||y===1&&x>=7&&x<=9||x===2&&y===2))add(i)
+ if(m===1&&(x===3&&y>0&&y<5||x===7&&y>2&&y<6||y===3&&x>9&&x<15||x===14&&y===4))add(i)
+ if(m===2&&(y===3&&x>=3&&x<8||x===10&&y<=3||x===13&&y===4||y===1&&x<4))add(i)}
+ let free=cells.filter(i=>!walls.has(i)),links=adj.map(a=>a.filter(i=>!walls.has(i)))
+ let paths=free.reduce((p,i)=>{let d=new Int16Array(N).fill(-1),f=new Int16Array(N),q=[i];d[i]=0;for(let k=0;k<q.length;k++){let j=q[k];for(let n of links[j])if(d[n]<0){d[n]=d[j]+1;f[n]=j===i?n:f[j];q.push(n)}}p[i]={d,f};return p},[])
+ let bonus=cells.map(i=>nodes.includes(i)?7:0), paint=area.map(a=>a.filter(i=>!walls.has(i))),wave=cells.map(i=>free.filter(j=>dist(i,j)<=2))
+ return {walls,free,paths,bonus,nodes,paint,wave,rand}
+}
+// Linear policies use [neutral, steal, nodes, pursuit, novelty, distance penalty].
+const presets=[[1,1.4,1,0.25,1,1],[1,.3,.1,0,1.5,1.8],[.35,2,.35,1.4,.5,1],[.6,.7,2.2,-.7,.9,.75]]
+// 5 hidden units × (6 inputs + bias), then 5 output weights. Softsign activation.
+const neural=[1.20731,0.11774,-0.13952,-0.75962,0.89403,-0.14531,0.7181,0.55512,-1.20544,0.77738,1.39018,-0.19072,-0.41967,0.02333,-1.0802,0.7884,0.87,0.37752,0.6449,-0.90494,1.3276,-0.54372,0.07715,-0.90278,-1.09042,0.51435,0.79305,0.08212,1.2725,0.03483,-1.02589,-0.70296,-0.8333,-0.29098,0.17919,0.4429,-0.53182,1.70976,-0.84814,-1.47671]
+function net(x,w){let a=0;for(let j=0;j<5;j++){let z=w[j*7+6];for(let k=0;k<6;k++)z+=w[j*7+k]*x[k];a+=z/(1+Math.abs(z))*w[35+j]}return a}
+function match(B,types,custom,seed,record=true,weights=neural){
+ let {free,paths,bonus,nodes,paint,wave}=B,r=rng(seed),own=new Int8Array(N).fill(-1),pos=[86,100],last=[new Int16Array(N).fill(-15),new Int16Array(N).fill(-15)],frames=[],scores
+ for(let t=0;t<=T;t++){
+ let pulse=t>0&&t%12===0,targets=pos.slice()
+ if(t>0)pos=pos.map((from,s)=>{
+ let type=types[s],w=type===0?custom:presets[type],{d,f}=paths[from],opp=paths[pos[1-s]].d,high=-Infinity,step=from
+ for(let i of free){
+ let len=d[i];if(len<1||len>8)continue
+ let neutral=0,steal=0,relay=0
+ for(let j of (pulse&&len===1?wave:paint)[i])if(own[j]!==s){if(own[j]===-1)neutral++;else steal++;relay+=bonus[j]}
+ let x=[neutral/4,steal/4,relay/7,1-Math.min(opp[i],10)/10,Math.min(12,t-last[s][f[i]])/12,len/8]
+ let value=type===4?net(x,weights):x[0]*w[0]+x[1]*w[1]+x[2]*w[2]+x[3]*w[3]+x[4]*w[4]-x[5]*w[5]
+ value+=r()*.09
+ if(value>high){high=value;step=f[i];targets[s]=i}
+ }
+ return step})
+ let marks=pos.map(i=>(pulse?wave:paint)[i])
+ for(let s=0;s<2;s++){last[s][pos[s]]=t;for(let j of marks[s])if(!marks[1-s].includes(j))own[j]=s}
+ if(record||t===T){scores=[0,0];for(let j of free)if(own[j]>=0)scores[own[j]]+=1+bonus[j]
+ if(record)frames.push({pos,own:own.slice(),scores,targets,pulse})}
+ }
+ return record?frames:scores[0]-scores[1]
+}
+const $=id=>document.getElementById(id),get=(k,d)=>{try{return JSON.parse(localStorage.getItem('arena-v1-'+k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem('arena-v1-'+k,JSON.stringify(v))}catch{}}
+let ru=get('ru',navigator.language.startsWith('ru')),L=(r,e)=>ru?r:e,colors=['#55f2dc','#ff836d'],medals=new Set(get('cups',[])),weights=get('tune',presets[0].slice()),B,frames,tick=0,playing=false,stamp=0,view=0,report=[],running=false,version=0
+let labels=()=>[L('Свой','Custom'),'Scout','Fang','Atlas','Neuron']
+let tips=()=>[L('Ползунки задают вес каждого фактора. Меняй по одному и сравнивай результат серии.','Adjust one weight at a time and compare series results.'),L('Ищет свободные клетки и избегает длинных маршрутов.','Prefers open territory and short routes.'),L('Преследует противника и перекрашивает его клетки.','Chases the opponent and steals territory.'),L('Охотится за узлами и держится подальше от соперника.','Prioritizes nodes and avoids the opponent.'),L('Нейросеть 6–5–1 оценивает цели. Веса получены эволюционным отбором за 22 поколения.','A 6–5–1 network scores targets. Weights evolved over 22 generations.')]
+const types=()=>[$('bot').selectedIndex,$('opp').selectedIndex+1],seed=()=>Number($('seed').value),map=()=>$('map').selectedIndex
+function language(){
+ document.documentElement.lang=ru?'ru':'en'
+ for(let [key,r,e] of [['lang','EN','RU'],['help','Правила','Rules'],['arena','Арена','Arena'],['code','Код матча','Match seed'],['player','Твой бот','Your bot'],['rival','Соперник','Opponent'],['title','Стратегия','Strategy'],['defaults','Сбросить','Defaults'],['next','Другой код ↗','Shuffle seed ↗'],['rt','Как победить','How to win']])$(key).textContent=L(r,e)
+ $('legend').innerHTML=L('<span>◆ Дрон</span><span><b>◎</b> Узел · 8 очков</span><span>┄ Цель бота</span><span>График · счёт</span>','<span>◆ Drone</span><span><b>◎</b> Node · 8 points</span><span>┄ Bot target</span><span>Chart · score</span>')
+ $('guide').innerHTML=(ru?['Настрой бирюзового бота и запусти матч. Побеждает тот, у кого больше очков после 96 ходов. Каждая клетка стоит 1 очко, золотой узел — 8. Считаются только владения в конце.','Боты одновременно делают шаг и красят свою клетку и четыре соседние. Каждые 12 ходов импульс увеличивает радиус до двух клеток по горизонтали и вертикали в сумме. Стены не красятся. На пересечении зон сохраняется прежний цвет.','Каждый ход бот выбирает цель в пределах восьми шагов и идёт к ней по кратчайшему пути. «Дистанция» штрафует далёкие цели, «Новизна» поощряет шаги по давно не посещённым клеткам, «Погоня» притягивает к сопернику.','Собери 12 наград своим настраиваемым ботом — победи каждого соперника на каждой карте. Перематывай матч для разбора. Серия проверяет 12 последовательных кодов со сменой сторон, без наград.']:['Tune the mint bot and start. Most points after 96 turns wins. A tile is worth 1, a gold node 8. Only final territory counts.','Both agents move simultaneously, painting their tile and four neighbors. Every 12 turns a pulse reaches a Manhattan distance of two. Walls cannot be painted. Overlapping areas retain their previous color.','Every turn a bot selects a target within eight steps and follows a shortest path. Distance penalizes long routes, novelty favors less recent steps, pursuit rewards proximity to the opponent.','Earn 12 trophies by beating each rival on every map with Custom. Scrub the timeline to review. Series tests 12 consecutive seeds from both sides, without trophies.']).map(v=>'<p>'+v+'</p>').join('')
+ for(let key of ['bot','opp']){let i=Math.max(0,$(key).selectedIndex);$(key).innerHTML=labels().slice(key==='opp'?1:0).map(v=>'<option>'+v+'</option>').join('');$(key).selectedIndex=i}
+ $('seek').ariaLabel=L('Ход','Turn');$('step').title=L('Один ход','Step');$('reset').title=L('В начало','Rewind')
+ controls();summary()
+}
+function controls(){
+ let [a,b]=types();$('tune').replaceChildren()
+ if(a===0)(ru?['Свободные','Перехват','Узлы','Погоня','Новизна','Дистанция']:['Free tiles','Steal','Nodes','Pursuit','Novelty','Distance']).forEach((name,i)=>{
+ let label=document.createElement('label');label.innerHTML=name+'<input type="range" min="'+(i===3?-2:0)+'" max="3" step=".05" value="'+weights[i]+'"><output>'+weights[i].toFixed(2)+'</output>'
+ let el=label.querySelector('input');el.oninput=()=>{label.lastChild.value=(weights[i]=+el.value).toFixed(2);save('tune',weights);if(playing){pause();show()}};el.onchange=setup;$('tune').append(label)})
+ else $('tune').innerHTML='<p>'+tips()[a]+'</p>'
+ $('you').textContent=labels()[a];$('enemy').textContent=labels()[b];$('note').textContent=(a?'':tips()[0]+' ')+labels()[b]+' · '+tips()[b]
+ $('batch').textContent=running?L('Остановить серию','Stop series'):L('Серия · 24 матча','Series · 24 matches')
+}
+function setup(){
+ pause();view=0;complete=true;version++;running=false;report=[];summary()
+ $('seed').value=Math.min(999999,Math.max(1,Math.floor(seed()||1)))
+ B=board(map(),seed());frames=match(B,types(),weights,seed());tick=0;controls();missions();show()
+}
+const field=$('field'),ctx=field.getContext('2d'),chart=$('chart').getContext('2d')
+function point(i){return [(i%W+.5)*80,(Math.floor(i/W)+.5)*80]}
+function render(u=1){
+ let f=frames[tick],prev=frames[Math.max(0,tick-1)],c=ctx
+ c.clearRect(0,0,1360,880)
+ function ring(x,y,r,col,w){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.stroke()}
+ for(let i of cells){
+ let [x,y]=point(i),s=f.own[i],wall=B.walls.has(i),col=colors[s]
+ c.beginPath();c.roundRect(x-38,y-38,76,76,9)
+ c.fillStyle=wall?'#37455a':s<0?'#142233':col+(prev.own[i]!==s&&u<.72?'85':'43');c.fill()
+ if(wall){c.save();c.clip();c.lineWidth=6;c.strokeStyle='#202d40';for(let k=-80;k<=80;k+=20){c.beginPath();c.moveTo(x+k-40,y+40);c.lineTo(x+k+40,y-40);c.stroke()}c.restore()}
+ else if(s<0){c.fillStyle='#34475d';c.fillRect(x-2,y-2,4,4)}
+ else{c.strokeStyle=col+'55';c.lineWidth=2;c.stroke();c.fillStyle=col+'aa';c.fillRect(x-3,y-3,6,6)}
+ if(B.bonus[i]){c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle='#30291d';c.fillRect(-17,-17,34,34);c.strokeStyle='#ffdb7d';c.lineWidth=4;c.strokeRect(-17,-17,34,34);c.fillStyle='#ffe295';c.fillRect(-7,-7,14,14);c.restore();ring(x,y,30,s<0?'#ffce6b88':col,3)}
+ }
+ for(let s=0;s<2;s++){
+ let [x,y]=point(f.pos[s]),[px,py]=point(prev.pos[s]),col=colors[s]
+ x=px+(x-px)*u;y=py+(y-py)*u
+ if(f.pos[0]===f.pos[1])x+=s?17:-17
+ c.save();c.strokeStyle=col;c.lineWidth=5;c.lineJoin='round';c.beginPath();c.moveTo(x,y)
+ for(let k=tick-1;k>=Math.max(0,tick-5);k--)c.lineTo(...point(frames[k].pos[s]))
+ c.globalAlpha=.55;c.stroke();c.globalAlpha=1
+ if(f.pos[s]!==f.targets[s]){let [a,b]=point(f.targets[s]);c.setLineDash([9,9]);c.lineWidth=4;c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.stroke();c.setLineDash([]);ring(a,b,15,col,3)}
+ if(f.pulse)ring(x,y,26+u*145,col+'99',5)
+ c.translate(x,y);c.rotate(tick?Math.atan2(y-py,x-px):(s?Math.PI:0));c.shadowColor=col;c.shadowBlur=22;c.fillStyle='#081521';c.beginPath();c.arc(0,0,29,0,7);c.fill();ring(0,0,29,col,5);c.shadowBlur=0;c.fillStyle=col;c.beginPath();c.moveTo(20,0);c.lineTo(-12,-16);c.lineTo(-6,0);c.lineTo(-12,16);c.closePath();c.fill();c.restore()
+ }
+}
+function missions(){
+ $('missions').replaceChildren()
+ for(let i=1;i<=4;i++){
+ let b=document.createElement('button');b.textContent=(medals.has(map()*4+i)?'★ ':'☆ ')+labels()[i]
+ b.className=(medals.has(map()*4+i)?'won ':'')+(types()[1]===i?'chosen':'')
+ b.onclick=()=>{$('opp').selectedIndex=i-1;$('bot').selectedIndex=0;setup()}
+ $('missions').append(b)
+ }
+}
+function show(){
+ let f=frames[tick],[a,b]=f.scores,[p,q]=types(),key=map()*4+q
+ $('a').textContent=a;$('b').textContent=b;$('time').textContent=tick+' / '+T;$('seek').value=tick
+ $('pulse').textContent=tick===T?L('Финиш','Final'):f.pulse?L('Импульс','Pulse'):L('Импульс · ','Pulse · ')+(12-tick%12)
+ $('cups').textContent='★ '+medals.size+' / 12'+(medals.has(key)?' ✓':'')
+ $('counts').textContent=L('Узлы ','Nodes ')+[0,1].map(s=>B.nodes.filter(i=>f.own[i]===s).length).join(' / ')
+ $('state').textContent=tick===T?(a===b?L('Ничья','Draw'):a>b?L('Победа','Victory')+' +'+(a-b):L('Поражение','Defeat')+' −'+(b-a)):playing?L('Матч идёт','Running'):tick?L('Пауза','Paused'):L('Захвати больше клеток и узлов','Capture tiles and nodes')
+ $('go').textContent=playing?L('Ⅱ Пауза','Ⅱ Pause'):tick===T?L('↺ Повтор','↺ Replay'):tick?L('▶ Дальше','▶ Resume'):L('▶ Запуск','▶ Start')
+ $('step').disabled=tick===T
+ chart.clearRect(0,0,1020,80)
+ for(let s=0;s<2;s++){chart.lineWidth=4;chart.strokeStyle=colors[s];chart.beginPath();for(let i=0;i<=Math.max(tick,view);i++)chart.lineTo(i/T*1020,78-frames[i].scores[s]*.34);chart.stroke()}
+ chart.fillStyle='#ffffff88';chart.fillRect(1017*tick/T,0,3,80)
+ render()
+}
+let raf=0;function pause(){playing=false;stamp=0;cancelAnimationFrame(raf)}
+function advance(){
+ tick++;view=Math.max(tick,view)
+ if(tick===T){pause();if(types()[0]===0&&frames[T].scores[0]>frames[T].scores[1]&&complete){medals.add(map()*4+types()[1]);save('cups',[...medals]);missions()}}
+ show()
+}
+let complete=true
+function loop(now){
+ if(!playing)return
+ if(!stamp)stamp=now
+ let delay=290/parseFloat($('speed').value)
+ if(now-stamp>=delay){stamp=now;advance()}
+ if(playing){render(Math.min(1,(now-stamp)/delay*1.6));raf=requestAnimationFrame(loop)}
+}
+function rewind(){pause();tick=0;view=0;complete=true;show()}
+$('go').onclick=()=>{if(playing){pause();show();return}if(tick===T)rewind();playing=true;show();raf=requestAnimationFrame(loop)}
+$('step').onclick=()=>{pause();if(tick<T)advance()}
+$('seek').oninput=()=>{pause();let next=+$('seek').value;if(next>view)complete=false;if(next===0){complete=true;view=0};tick=next;show()}
+$('reset').onclick=rewind
+$('defaults').onclick=()=>{weights=presets[0].slice();save('tune',weights);$('bot').selectedIndex=0;setup()}
+$('next').onclick=()=>{$('seed').value=1+Math.floor(Math.random()*999999);setup()}
+$('help').onclick=()=>{pause();show();$('rules').showModal()}
+$('ok').onclick=()=>$('rules').close()
+$('lang').onclick=()=>{ru=!ru;save('ru',ru);language();show()}
+for(let id of ['map','seed','bot','opp'])$(id).onchange=setup
+function summary(){
+ $('series').innerHTML=report.map(n=>'<i style="background:'+(n===0?'#999':colors[n<0?1:0])+'"></i>').join('')
+ let win=report.filter(x=>x>0).length,loss=report.filter(x=>x<0).length
+ $('summary').textContent=report.length?L('Победы / ничьи / поражения','Wins / draws / losses')+' · '+[win,report.length-win-loss,loss].join(' / ')+' · Δ '+(report.reduce((a,b)=>a+b,0)/report.length).toFixed(1):''
+}
+$('batch').onclick=()=>{
+ if(running){running=false;version++;controls();return}
+ let id=++version,start=seed(),bots=types(),w=weights.slice();running=true;report=[];controls()
+ function run(){if(id!==version)return
+ let j=report.length,swap=j%2
+ report.push(match(B,swap?bots.slice().reverse():bots,w,start+Math.floor(j/2),false)*(swap?-1:1));summary()
+ if(report.length<24)setTimeout(run,0);else{running=false;controls()}}
+ run()
+}
+language();$('opp').selectedIndex=2;setup()
+</script></body></html>

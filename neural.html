@@ -6,21 +6,22 @@ button,select,input{color:inherit;background:#1a2738;border:1px solid #344359;bo
 h1{font:950 clamp(33px,5vw,64px)/1 Arial,sans-serif;letter-spacing:-.075em;margin:0}em{color:var(--a);font-style:normal}.head{margin:25px 0 20px}.head span,.mono,small,output{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.04em;color:var(--dim)}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:16px;align-items:start}section,aside,dialog{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px;min-width:0}aside{display:grid;gap:13px}.score{margin-bottom:12px}.team{display:flex;align-items:center;gap:10px;color:var(--a);font-weight:800}.team:last-child{color:var(--b)}.team strong{font:800 32px monospace}.clock{text-align:center;font:bold 15px monospace}.clock small{display:block}
 canvas{display:block;width:100%;border-radius:10px;background:#08121e}#chart{height:58px;margin-top:10px}input[type=range]{width:100%;padding:0;margin:0;accent-color:var(--a);display:block;height:23px;cursor:ew-resize}
-.tools{margin:8px 0 0}.tools button{flex:1}.tools .primary{flex:3}.tools select{max-width:80px}
+.tools{margin:0 0 10px}.tools button{flex:1}.tools .primary{flex:3}.tools select{max-width:80px}
 h2,h3,p{margin:0}h2{font-size:19px;letter-spacing:-.03em}h3{font-size:15px}p{font-size:14px;color:var(--dim)}label{display:block;font-size:13px;color:#d2ddec}label select,label input[type=number]{width:100%;margin-top:5px;color:#fff}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}output{color:var(--a)}.tune{display:grid;gap:5px;border-block:1px solid var(--line);padding:10px 0}.tune label{display:grid;grid-template-columns:96px 1fr 30px;gap:6px;align-items:center}.tune output{text-align:right}.minor{font-size:12px;padding:6px 9px;background:none;color:var(--dim)}.status{margin-top:11px;min-height:22px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.status b{font-size:14px}.salmon{color:var(--b)}#series{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}#series i{height:8px;border-radius:2px}dialog{color:#edf3fd;width:min(92vw,520px);padding:24px}dialog::backdrop{background:#02070dcc;backdrop-filter:blur(5px)}dialog p{margin:15px 0;line-height:1.6}dialog button{width:100%}#summary{font-size:14px}#summary:empty,#series:empty{display:none}.legend{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0 0;font-size:12px;color:var(--dim)}.legend b{color:#ffdc79}#note{font-size:12px}.head span{text-align:right}
-@media(max-width:940px){.layout{grid-template-columns:1fr}aside{grid-template-columns:1fr 1fr}aside>*{grid-column:1/-1}.tune label{grid-template-columns:118px 1fr 35px}main{max-width:800px}}
+@media(max-width:940px){.layout{grid-template-columns:1fr}aside{grid-template-columns:repeat(2,minmax(0,1fr))}aside>*{grid-column:1/-1}.tune label{grid-template-columns:102px minmax(0,1fr) 35px}main{max-width:800px}}
 @media(max-width:570px){main{padding:0 10px 22px}header{padding:10px 0}.head{margin:17px 2px}.head span{font-size:10px}h1{font-size:clamp(26px,7.7vw,42px)}section{padding:9px}aside{padding:14px}.team{gap:5px;font-size:12px}.team strong{font-size:22px}.clock{font-size:12px}.clock small,small{font-size:10px}.tools{gap:5px}.tools button,.tools select{font-size:12px;padding:11px 6px}.tools .primary{flex:2.5}.tools select{width:58px}.score{margin-bottom:7px}#chart{height:40px}.legend{gap:8px;font-size:11px}.layout{gap:10px}.status{gap:4px}.status b{font-size:12px}header button{padding:8px}a{font-size:11px}.tune input{height:30px}}
 #missions{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:13px}#missions button{padding:8px 1px;font-size:12px;color:var(--dim)}#missions .won{color:#ffdc79}#missions .chosen{border-color:var(--b)}
+@media(min-width:941px) and (max-height:960px){.head{margin:14px 0}h1{font-size:42px}header{padding:8px 0}#field{max-width:max(490px,calc((100vh - 320px)*1.54545));margin:auto}.score{margin-bottom:6px}#chart{height:38px}.legend{margin-top:5px}section{padding:12px}.head span{font-size:14px}}
 </style></head><body><main>
 <header><a href="./"><b>L</b>LOWKEY LABS</a><nav><button id="help"></button><button id="lang"></button></nav></header>
 <div class="head row"><h1>NEURAL <em>ARENA</em></h1><span id="cups"></span></div>
 <div class="layout"><section>
 <div class="score"><div class="team"><span id="you"></span><strong id="a"></strong></div><div class="clock"><span id="time"></span><small id="pulse"></small></div><div class="team"><strong id="b"></strong><span id="enemy"></span></div></div>
+<div class="tools"><button id="go" class="primary"></button><button id="step">+1</button><select id="speed" aria-label="Speed"><option>0.5×</option><option selected>1×</option><option>2×</option><option>5×</option></select><button id="reset">↺</button></div>
 <canvas id="field" width="1360" height="880"></canvas>
 <div class="status"><b id="state" aria-live="polite"></b><small id="counts"></small></div>
 <canvas id="chart" width="1020" height="80"></canvas>
 <input id="seek" type="range" min="0" max="96" value="0">
-<div class="tools"><button id="go" class="primary"></button><button id="step">+1</button><select id="speed" aria-label="Speed"><option>0.5×</option><option selected>1×</option><option>2×</option><option>5×</option></select><button id="reset">↺</button></div>
 <div class="legend" id="legend"></div>
 <div id="missions"></div>
 </section>
@@ -154,11 +155,12 @@ function show(){
  chart.clearRect(0,0,1020,80)
  for(let s=0;s<2;s++){chart.lineWidth=4;chart.strokeStyle=colors[s];chart.beginPath();for(let i=0;i<=Math.max(tick,view);i++)chart.lineTo(i/T*1020,78-frames[i].scores[s]*.34);chart.stroke()}
  chart.fillStyle='#ffffff88';chart.fillRect(1017*tick/T,0,3,80)
- render()
+ if(!playing)render()
+ else loop.moving=true
 }
 let raf=0;function pause(){playing=false;stamp=0;cancelAnimationFrame(raf)}
-function advance(){
- tick++;view=Math.max(tick,view)
+function advance(n=1){
+ tick=Math.min(T,tick+n);view=Math.max(tick,view)
  if(tick===T){pause();if(types()[0]===0&&frames[T].scores[0]>frames[T].scores[1]&&complete){medals.add(map()*4+types()[1]);save('cups',[...medals]);missions()}}
  show()
 }
@@ -167,9 +169,17 @@ function loop(now){
  if(!playing)return
  if(!stamp)stamp=now
  let delay=290/parseFloat($('speed').value)
- if(now-stamp>=delay){stamp=now;advance()}
- if(playing){render(Math.min(1,(now-stamp)/delay*1.6));raf=requestAnimationFrame(loop)}
+ let n=Math.floor((now-stamp)/delay)
+ if(n>0){stamp+=n*delay;advance(n)}
+ if(playing){
+ let u=Math.min(1,(now-stamp)/delay*1.6)
+ if(u<1||loop.moving)render(u)
+ loop.moving=u<1
+ raf=requestAnimationFrame(loop)
+ }
 }
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){pause();show()}})
+$('speed').onchange=()=>{stamp=0}
 function rewind(){pause();tick=0;view=0;complete=true;show()}
 $('go').onclick=()=>{if(playing){pause();show();return}if(tick===T)rewind();playing=true;show();raf=requestAnimationFrame(loop)}
 $('step').onclick=()=>{pause();if(tick<T)advance()}

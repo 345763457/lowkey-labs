@@ -1,0 +1,401 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Microstate • LOWKEY LABS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9ede7;color:#192f32;font:14px/1.45 system-ui,sans-serif;--green:#136556;--line:#d4ded8;--soft:#edf3ee;--ink:#173438}button,input,select{font:inherit;color:inherit;accent-color:var(--green)}button,select,input:not([type=range]){cursor:pointer;background:#fff;border:1px solid var(--line);padding:9px 12px;border-radius:9px;font-weight:650}button:hover,button.sel,select:hover{background:#dbf2e3;border-color:#34836b}button:disabled{opacity:.47;cursor:default}.primary,button.sel.primary{background:var(--green);color:white;border-color:transparent}.primary:hover{background:#218976}h1,h2,h3,p{margin:0}h2{font-size:24px;letter-spacing:-.8px}h3{font-size:16px}small,.k{font:650 11px/1.5 ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase;color:#607772}.k{margin:15px 0 7px}header,.row,.flex,nav,.dock,.top{display:flex;align-items:center;gap:7px}.row,header,.top{justify-content:space-between}header{background:var(--ink);color:white;padding:12px 20px}header button,header a{border:1px solid #49605f;border-radius:8px;background:#254447;color:#fff;text-decoration:none;padding:8px 12px}header button:hover,header a:hover{background:#355}header strong{font-weight:850;font-size:20px;letter-spacing:-.8px}header span{color:#9ed9bd;font:12px monospace}#stats{display:grid;grid-template-columns:repeat(6,1fr);background:#fff;border-bottom:1px solid var(--line);padding:12px 0}#stats div{padding:0 1.65vw;border-right:1px solid var(--line)}#stats b{display:block;letter-spacing:-.7px;font-size:clamp(18px,1.6vw,26px);font-variant-numeric:tabular-nums}.good{color:#167060}.bad{color:#b24732}
+main{display:grid;grid-template-columns:minmax(0,1fr) 368px;gap:12px;padding:12px;height:calc(100dvh - 148px);min-height:520px}
+#map,aside{position:relative;background:white;border-radius:16px;overflow:hidden;border:1px solid #ccd7ce}#map{background:#b5d8d4}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.top,.dock,#msg,#zoom,#key{position:absolute;z-index:1}.top{left:12px;right:12px;top:12px;pointer-events:none}.top>*,.dock,#zoom{background:#fffef8f5;border-radius:11px;padding:5px;box-shadow:0 3px 10px #14362a21;pointer-events:auto}.top b{padding:9px 14px}.dock{bottom:14px;left:50%;transform:translateX(-50%);white-space:nowrap;gap:3px}.dock button,#zoom button{border:0;background:none;padding:8px 10px}.dock button.sel,.dock button:hover,#zoom button:hover{background:var(--ink);color:#fff}#zoom{right:12px;bottom:14px;display:grid}#key{left:12px;top:66px;background:#173438;color:white;border-radius:8px;padding:6px 10px;font-size:12px;pointer-events:none}#msg{bottom:80px;left:50%;transform:translateX(-50%);background:#173438;color:white;text-align:center;border-radius:9px;padding:9px 14px;pointer-events:none;min-width:210px}#key:empty,#msg:empty{display:none}
+aside{display:flex;flex-direction:column}nav{background:#f6f8f5;gap:0;padding:5px;border-bottom:1px solid var(--line)}nav button{flex:1;font-size:13px;background:none;border:1px solid transparent;padding:10px 2px}nav button.sel{background:var(--ink);color:white;border-color:transparent}#panel{overflow:auto;padding:16px;scrollbar-width:thin}p{color:#506863;font-size:13px;line-height:1.55;margin:5px 0 10px}.box{background:var(--soft);padding:12px;border-radius:12px;margin:10px 0}.row{margin:7px 0}.row b{font-variant-numeric:tabular-nums}.bar{background:#e4ebe5;height:6px;border-radius:8px;overflow:hidden;margin-bottom:11px}.bar i{display:block;background:#309677;height:100%}.wide{width:100%;margin-top:6px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.grid button{text-align:left;padding:10px 8px;font-size:13px}.grid button b{display:block;margin-top:3px;font-size:12px;color:var(--green)}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}input[type=range]{width:100%;height:14px;margin:0}dialog{color:var(--ink);border:none;border-radius:18px;max-width:min(94vw,490px);width:100%;padding:24px;max-height:90dvh}dialog::backdrop{background:#0c2425aa;backdrop-filter:blur(4px)}dialog input,dialog select{width:100%}svg{width:100%;display:block}summary{cursor:pointer;font-weight:700}details{margin:10px 0}#date{font:700 13px monospace;margin:0 7px}#save{font-size:11px}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr) 314px;padding:6px;gap:6px}.dock button{padding:8px}#zoom{bottom:76px}#stats small{font-size:10px}header{padding:10px}#save{display:none}}
+@media(max-width:760px){header strong{font-size:17px}header button,header a{padding:7px 9px;font-size:12px}header span{display:none}#stats{grid-template-columns:repeat(3,1fr);padding:5px 0;row-gap:4px}#stats div{padding-left:12px}#stats b{font-size:16px;line-height:1.2}main{display:block;height:auto;min-height:0}#map{height:clamp(290px,46dvh,520px);margin-bottom:6px}aside{display:block}#panel{padding:12px;overflow:visible}.top{top:7px;left:7px;right:7px}.top b{font-size:12px;padding:8px;max-width:47%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.top select{max-width:39vw;font-size:12px}.dock{bottom:7px;font-size:13px}#key{top:52px;font-size:10px}#zoom{bottom:64px;right:7px;padding:2px}#zoom button{padding:6px 9px}#msg{bottom:66px;max-width:75%}#date{font-size:12px;margin:0 4px}#stats small{letter-spacing:.4px}nav{position:sticky;top:0;z-index:2}.grid{grid-template-columns:repeat(auto-fit,minmax(123px,1fr))}}
+@media(max-width:760px){#zoom button{min-width:34px;min-height:35px}.dock button{min-width:38px;min-height:37px}#panel{padding-bottom:36px}}
+</style></head>
+<body><header><div class="flex"><a href="./" aria-label="Back to portfolio">←</a><strong>Microstate</strong><span> / LOWKEY LABS</span></div><div class="flex"><span id="save"></span><button onclick="help()">Guide</button><button onclick="newCity()">New city</button></div></header>
+<div id="stats"></div><main><section id="map"><canvas id="city" aria-label="City map. Drag to move, tap to inspect or build."></canvas>
+<div class="top"><b id="name"></b><select aria-label="Map layer" id="layer"><option>City view</option><option>Power & water</option><option>Air quality</option><option>Health</option><option>Education</option><option>Safety</option><option>Access</option><option>Road access</option></select></div>
+<div id="key"></div><div id="msg" role="status"></div>
+<div id="zoom"><button onclick="zoom(1.22)" aria-label="Zoom in">＋</button><button onclick="center()" aria-label="Center city">◎</button><button onclick="zoom(.82)" aria-label="Zoom out">−</button><button onclick="night=!night;dirty=true" aria-label="Switch day and night">◐</button></div>
+<div class="dock"><b id="date"></b><button onclick="speed(0)" aria-label="Pause">Ⅱ</button><button onclick="speed(1)">1×</button><button onclick="speed(2)">2×</button><button onclick="speed(4)">4×</button><button onclick="speed(0);advance()">Step ›</button></div></section>
+<aside><nav id="tabs"></nav><div id="panel"></div></aside></main><dialog id="modal"></dialog>
+<script>
+// Microstate • one turn is one month. Civic finance in thousands of dollars.
+const N=26,L=N*N, ids=Array.from({length:L},(_,i)=>i), X=i=>i%N,Y=i=>i/N|0,at=(x,y)=>x<0||x>=N||y<0||y>=N?-1:y*N+x,
+near=ids.map(i=>[i-1,i+1,i-N,i+N].filter(j=>j>=0&&j<L&&Math.abs(X(i)-X(j))<=1)),
+dist=(i,j)=>Math.abs(X(i)-X(j))+Math.abs(Y(i)-Y(j)),cl=(n,a=0,b=100)=>Math.min(b,Math.max(a,n)),R=Math.round,
+rng=s=>()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296),
+groups=['Workers','Students','Retirees','Owners','Professionals'],
+services=['Education','Health','Safety','Transit','Utilities','Environment'],
+taxNames=['Residents','Commerce','Industry'],
+regions=['Willow River','Port Azure','Twin Channels'],
+modes=[
+['First Term','Win the election at month 48 with at least 50% support.','Standard'],
+['Sandbox','Build freely. Elections are advisory and rescue funds prevent bankruptcy.','Open'],
+['Bankruptcy','Start $18M in debt. Clear it and keep $2M in reserve by month 96.','Hard'],
+['Industrial Legacy','Revive the old mills. Reach 25,000 people, 92% employment and 70% ecology by month 96.','Hard'],
+['Metropolis','Reach 100,000 people with full utilities by month 180.','Expert'],
+['Green Future','Hold 90% ecology, 20,000 residents and a monthly surplus for six months by month 96.','Standard']]
+// name, price, upkeep, housing, jobs, service category, radius, colour, effect
+const B={
+road:['Road',55,2,0,0,3,0,'#64767b','Extend from the west gate. Bridges cost $220k.'],
+home:['Townhouses',350,10,1200,0,-1,0,'#ef9369','Low rents. Good for students and workers.'],
+tower:['Apartments',820,25,3300,0,-1,0,'#6dabb7','Dense housing increases traffic and rents.'],
+shop:['Market',420,12,0,550,-1,0,'#edb451','Local jobs depend on population.'],
+office:['Offices',950,24,0,1450,-1,0,'#539bbb','Skilled jobs grow with education.'],
+mill:['Factory',690,17,0,1050,-1,5,'#b48069','Export jobs. Upgrade to cut emissions.'],
+park:['Park',240,16,0,0,5,4,'#75ad62','Cleans nearby air and adds leisure space.'],
+school:['School',680,47,0,0,0,5,'#e2b35c','Improves local education and office hiring.'],
+uni:['University',1650,99,0,0,0,9,'#a280af','Wide education coverage and research jobs.'],
+clinic:['Hospital',1080,73,0,0,1,7,'#dd7671','Offsets illness in nearby homes.'],
+police:['Police',580,41,0,0,2,6,'#5584bb','Reduces crime near homes.'],
+fire:['Fire station',540,35,0,0,2,7,'#c95545','Protects against fire losses.'],
+bus:['Transit hub',550,34,0,0,3,6,'#e9ad48','Relieves local traffic and commute costs.'],
+solar:['Solar plant',1100,47,0,0,4,0,'#55758c','Adds 28,000 units of clean power.'],
+water:['Water works',850,39,0,0,4,0,'#50afc2','Adds 30,000 units of water.'],
+hall:['City hall',0,65,0,0,-1,0,'#dbccb3','The seat of local government.'],
+gate:['West gate',0,0,0,0,-1,0,'#556165','All roads must reach this gate.']}
+const start=at(0,13),street=t=>t==='road'||t==='gate'
+function create(mode=0,seed=42,region=0,name='Alder Bay'){
+ let random=rng(seed),land=ids.map(i=>{
+ let x=X(i),y=Y(i),river=20+R(1.25*Math.sin(y*.35+seed))
+ return (region===1?x>=river+1||y>=23&&x>10:x===river||x===river+1||region===2&&x===3+R(Math.sin(y*.4+seed)))?2:random()<.29?1:0})
+ let s={name,seed,region,mode,land,t:ids.map(()=>''),level:ids.map(()=>1),people:[],month:0,cash:[12500,30000,2600,7400,19800,9500][mode],debt:mode===2?18000:3200,tax:[9,9,10],fund:services.map(()=>100),effects:{},history:[],log:[],rating:55,streak:0,term:0,serial:0}
+ for(let x=0;x<=17;x++)s.t[at(x,13)]=x?'road':'gate'
+ for(let y=7;y<=18;y++)for(let x of [7,11,15])s.t[at(x,y)]='road'
+ for(let x=7;x<=15;x++)for(let y of [9,16])s.t[at(x,y)]='road'
+ let plan={hall:[10,12],solar:[6,8],water:[6,9],clinic:[9,10],school:[12,10],park:[10,10,13,15],police:[8,14],fire:[14,14],bus:[12,12],shop:[8,10,10,15,13,12],office:[9,12,12,14,10,14],mill:[16,10,16,12,16,14],tower:[8,12,14,10,12,15],home:[8,8,10,8,12,8,14,8,8,15,9,15,14,15]}
+ if(mode===3){plan.office=[];plan.mill.push(14,12,8,11)}
+ for(let k in plan)for(let j=0;j<plan[k].length;j+=2)s.t[at(plan[k][j],plan[k][j+1])]=k
+ for(let i of ids)if(s.t[i]&&!street(s.t[i]))s.land[i]=0
+ let homes=ids.filter(i=>B[s.t[i]]?.[3])
+ for(let j=0;j<310;j++){let i=homes[j%homes.length];if(j>=240)i=homes.filter(h=>s.t[h]==='tower')[j%3];s.people.push(agent(s,i,random))}
+ return s
+}
+// Each persistent cohort represents 50 neighbours with a shared voting preference.
+function agent(s,i,rand){return {id:++s.serial,i,g:[0,0,0,1,1,2,2,3,4,4][rand()*10|0],bias:R(rand()*26)-13,mood:64}}
+function network(s){
+ let d=new Int16Array(L).fill(-1),q=[start];d[start]=0
+ for(let i of q)for(let j of near[i])if(d[j]<0&&s.t[j]==='road'){d[j]=d[i]+1;q.push(j)}
+ for(let i of q)for(let j of near[i])if(d[j]<0&&!street(s.t[j]))d[j]=d[i]+1
+ return d
+}
+function quote(s,i,k,d=network(s)){
+ let old=s.t[i],v=B[old],lvl=s.level[i]
+ if(old==='gate'||old==='hall')return 'Protected civic site'
+ if(k==='clear')return !old?'Empty plot':s.people.some(p=>p.i===i)?'Occupied homes are protected':70
+ if(k==='up')return !old||street(old)?'Select a building':lvl>=3?'Already at level 3':R(v[1]*.72*lvl)
+ if(old)return 'Occupied plot'
+ if(s.land[i]===2&&k!=='road')return 'Only bridges can cross water'
+ if(d[i]<0)return 'Extend a connected road here first'
+ return s.land[i]===2?220:B[k][1]+(s.land[i]===1?35:0)
+}
+function build(s,i,k){
+ let price=quote(s,i,k)
+ if(typeof price==='string')return price
+ if(price>s.cash)return 'Insufficient funds'
+ if(k==='clear'&&s.t[i]==='road'){
+ s.t[i]='';let d=network(s);s.t[i]='road'
+ if(ids.some(j=>s.t[j]&&j!==i&&d[j]<0))return 'This road is a vital link'}
+ s.cash-=price;s.works??={};s.works[i]=s.month
+ if(k==='up')s.level[i]++
+ else{s.t[i]=k==='clear'?'':k;s.level[i]=1;if(s.land[i]===1)s.land[i]=0}
+}
+const factor=(s,i)=>[0,1,1.65,2.5][s.level[i]],cap=(s,i)=>Math.floor((B[s.t[i]]?.[3]||0)*factor(s,i)/50)
+function analyse(s){
+ let d=network(s),pop=s.people.length*50,fx=s.effects,f=s.fund.map(x=>x/100),[rt,ct,it]=s.tax,
+ homes=[],jobs=[],fields={},power=0,water=0,demand=0,capacity=0,roads=0,hubs=0,ops=services.map(()=>0),base=0,occ=new Int16Array(L)
+ for(let p of s.people)occ[p.i]++
+ for(let k in B)if(B[k][6])fields[k]=new Float32Array(L)
+ for(let i of ids){
+ let k=s.t[i],b=B[k];if(!b||d[i]<0)continue
+ let m=factor(s,i),cat=b[5],supply=cat<0?1:f[cat],cost=b[2]*m*supply
+ if(cat>=0)ops[cat]+=cost;else base+=cost
+ if(street(k)){roads++;continue}
+ if(k==='bus')hubs+=m*f[3]
+ if(k==='solar')power+=28000*m*supply
+ if(k==='water')water+=30000*m*supply
+ if(b[3]){homes.push(i);capacity+=cap(s,i)*50}
+ if(b[4]||k==='uni')jobs.push(i)
+ demand+=occ[i]*50+(b[4]||300)*m
+ if(b[6]){
+ let rad=b[6]+s.level[i]-1
+ for(let j of ids){let r=dist(i,j);if(r>rad)continue
+ let val=supply*(1-.53*r/(rad+1))
+ if(k==='mill')fields[k][j]+=val/s.level[i]
+ else fields[k][j]=Math.max(fields[k][j],val)}
+ }}
+ let util=Math.min(1,Math.min(water,power)/Math.max(1,demand)),avg=fn=>s.people.reduce((n,p)=>n+fn(p.i),0)/Math.max(1,s.people.length),
+ edu=i=>cl(100*Math.max(fields.school[i],fields.uni[i])),school=avg(edu),labor=R(pop*.58),industry=0,business=0
+ for(let i of jobs){let k=s.t[i],n=(B[k][4]||350)*factor(s,i)*util
+ if(k==='mill')industry+=n*cl(1-(it-10)*.05,0,1)*(fx.closure?.4:1)
+ else business+=n*(k==='office'?.55+school/170:k==='shop'?Math.min(1,pop/14000):1)*cl(1-(ct-9)*.055,0,1)}
+ if(fx.tech)business+=fx.partial?700:1150
+ if(fx.recession)business*=.72
+ let vacancies=industry+business,employment=cl(vacancies/Math.max(1,labor),0,1),work=Math.min(labor,vacancies),share=work/Math.max(1,vacancies),
+ traffic=cl(pop/Math.max(20,roads+hubs*30)*.24+avg(i=>d[i])*.8-avg(i=>fields.bus[i])*40*f[3]+(fx.strike?35:0)),
+ crime=cl(24+36*(1-employment)-avg(i=>fields.police[i])*25+(fx.protest?12:0)),
+ air=i=>cl(99-fields.mill[i]*32-traffic*.19+fields.park[i]*22-(fx.smog?12:0)),
+ eco=avg(air),rent=cl(pop/Math.max(1,capacity)*120-48),local={},fire=avg(i=>fields.fire[i]),
+ tax=[pop*rt*.00245,share*business*ct*.008*(fx.holiday?.66:fx.partial?.84:1),share*industry*it*.009],
+ total=R(tax.reduce((a,b)=>a+b,0)),interest=R(s.debt*.005),extra=(fx.energy?95:0)+(fx.pay?48:0)+(fx.tech?28:0),
+ expense=R(base+ops.reduce((a,b)=>a+b,0)+interest+extra),net=total-expense
+ for(let i of homes){
+ let health=cl(100*fields.clinic[i]-(100-air(i))*.5),safety=cl(66+fields.police[i]*30-crime+fields.fire[i]*12),
+ amenity=cl(fields.park[i]*100),access=cl(110-traffic-d[i]*.6+fields.bus[i]*25),
+ core=31+util*22-(1-util)*45+employment*18-rt*1.7-traffic*.13-crime*.18-rent*.15+(fx.festival?7:0)-(fx.protest?9:0)-(s.cash<0?12:0),
+ tastes=[employment*58+access*.42,edu(i)*.65+amenity*.35,health*.65+safety*.35,cl(140-ct*6-it*2-traffic*.35),air(i)*.5+safety*.3+amenity*.2]
+ local[i]={air:air(i),health,safety,edu:edu(i),access,occ:occ[i],scores:tastes.map(v=>cl(core+v*.38+air(i)*.12))}
+ }
+ let votes=groups.map(()=>[0,0]),mood=0
+ for(let p of s.people){mood+=p.mood;let v=votes[p.g];v[1]++;v[0]+=cl(50+(p.mood-70)*2+p.bias)}
+ let happy=mood/Math.max(1,s.people.length),support=votes.reduce((a,v)=>a+v[0],0)/Math.max(1,s.people.length)
+ return {d,homes,pop,capacity,local,occ,water,power,demand,util,school,employment,jobs:R(vacancies),labor,traffic,crime,eco,rent,tax,ops,base,extra,interest,total,expense,net,happy,support,votes,fire,fields}
+}
+const events=[
+['Credit freeze','Local shops face a downturn.','Accept 8 months of weaker trade','recession',8,0,'Back local firms',null,0,640],
+['River flood','Water has entered the warehouse district.','Repair immediately',null,0,400,'Shut mills for 4 months','closure',4,0],
+['Plant closure','An exporter is leaving the city.','Lose 60% of industrial jobs for 12 months','closure',12,0,'Finance a buyout',null,0,880],
+['Transit strike','Drivers want a temporary pay rise.','Face 5 months of gridlock','strike',5,0,'Pay $48k monthly for a year','pay',12,0],
+['Tech campus','An investor offers 1,150 jobs for five years. Operating cost $28k per month.','Decline',null,0,0,'Grant a 34% commercial tax cut for 5 years','holiday',60,0],
+['Grid surcharge','Energy suppliers are raising prices.','Pay $95k monthly for a year','energy',12,0,'Lock in a fixed rate',null,0,720],
+['Public hearing','Residents demand better public spaces.','Risk 6 months of protests','protest',6,0,'Fund 6 months of festivals','festival',6,365],
+['Federal grant','Choose how to use a development grant.','Take $700k',null,0,-700,'Take $1.2M with 12 months of construction dust','smog',12,-1200],
+['Warehouse fire','Nearby fire stations reduce repair costs.','Restore the site',null,0,800,'Suspend production for 6 months','closure',6,0]]
+function decision(s,j){
+ const e=events[s.event],ix=2+j*4,k=e[ix+1],cost=R(e[ix+3]*(s.event===8?cl(1-analyse(s).fire,0.1,1):1))
+ if(k)s.effects[k]=e[ix+2]
+ if(k==='holiday')s.effects.tech=60
+ s.cash-=cost;note(s,e[0]+' · '+e[ix]);delete s.event
+}
+function note(s,text){s.log.unshift([s.month,text]);s.log.length=Math.min(24,s.log.length)}
+function tick(s){
+ if(s.end||s.event!=null)return
+ s.works={};let a=analyse(s),rand=rng(s.seed+s.month*7919),open=a.homes.filter(i=>a.occ[i]<cap(s,i))
+ s.month++;s.cash+=a.net
+ s.people=s.people.filter(p=>{
+ let score=a.local[p.i].scores[p.g]
+ p.mood=.72*p.mood+.28*score
+ if(p.mood<52&&rand()<(52-p.mood)*.003){a.occ[p.i]--;return false}
+ return true})
+ let growth=Math.floor(Math.min(7+s.people.length*.038,Math.max(0,(a.jobs-a.labor)/29+3))*cl((a.happy-40)/25,0,1)*a.util+rand())
+ for(let n=0;n<growth&&open.length;n++){
+ let p=agent(s,0,rand),best=-Infinity
+ for(let i of open){let value=a.local[i].scores[p.g]+rand()*7-a.occ[i]/cap(s,i)*9
+ if(value>best){best=value;p.i=i}}
+ if(best<47)continue
+ if(++a.occ[p.i]>=cap(s,p.i))open.splice(open.indexOf(p.i),1)
+ s.people.push(p)}
+ for(let k in s.effects)if(!--s.effects[k])delete s.effects[k]
+ let b=analyse(s);s.rating=R(b.support)
+ s.history.push([b.pop,s.cash,a.net,R(b.happy),R(b.eco),s.rating,R(b.traffic),R(b.crime)])
+ if(s.history.length>180)s.history.shift()
+ let election=s.month%48===0,m=s.mode
+ if(election){s.term++;note(s,'Election '+s.term+' · '+s.rating+'% support')}
+ if(m===1&&s.cash<0){s.cash+=5000;note(s,'Regional relief +$5M')}
+ s.streak=b.eco>=90&&b.pop>=20000&&b.net>0?s.streak+1:0
+ let won=[election&&s.rating>=50,false,s.debt===0&&s.cash>=2000,b.pop>=25000&&b.employment>=.92&&b.eco>=70,b.pop>=100000&&b.util>=1,s.streak>=6][m]
+ if(m!==1&&(s.cash< -2000||!b.pop||election&&s.rating<50))s.end=s.cash< -2000?'Insolvent':!b.pop?'City deserted':'Election lost'
+ else if(won)s.end='Mandate fulfilled'
+ else if(m!==1&&s.month>=(m===4?180:96))s.end='Time expired'
+ else if(election)s.event=-1
+ else if(s.month%9===5)s.event=eventAt(s)
+}
+
+function eventAt(s){
+ let turn=Math.floor(s.month/9),r=rng(s.seed*127+Math.floor(turn/9)*793),pool=[0,1,2,3,4,5,6,7,8]
+ for(let j=8;j>0;j--){let i=Math.floor(r()*(j+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+ return pool[turn%9]
+}
+// Retain the entire city in a raster layer. Only traffic and focus move per frame.
+const $=id=>document.getElementById(id),canvas=$('city'),screenCtx=canvas.getContext('2d'),cache=document.createElement('canvas'),g=cache.getContext('2d')
+cache.width=2220;cache.height=1280
+const pos=(x,y)=>[1110+(x-y)*40,120+(x+y)*20],pt=i=>pos(X(i),Y(i))
+let scale=1,cx=0,cy=0,width,height,night=false,dirty=true,edges=[],focus=-1,hover=-1
+function center(){cx=0;cy=0;scale=cl(Math.min(width/(width<500?895:1080),height/580),.35,1.2);dirty=true}
+function zoom(z){scale=cl(scale*z,.23,2.2);lastHover=-2}
+function resize(){let box=canvas.getBoundingClientRect();width=box.width;height=box.height;let ratio=Math.min(devicePixelRatio,2);canvas.width=width*ratio;canvas.height=height*ratio;screenCtx.setTransform(ratio,0,0,ratio,0,0);center()}
+function poly(c,pts,ctx=g){ctx.fillStyle=c;ctx.beginPath();for(let p of pts)ctx.lineTo(...p);ctx.closePath();ctx.fill()}
+function tile(c,x,y,r=40,ctx=g){poly(c,[[x-r,y],[x,y-r/2],[x+r,y],[x,y+r/2]],ctx)}
+function box(x,y,w,h,c,a,b,z=0){
+ y-=z;poly(a,[[x-w,y-h],[x,y+w/2-h],[x,y+w/2],[x-w,y]],g)
+ poly(b,[[x+w,y-h],[x,y+w/2-h],[x,y+w/2],[x+w,y]])
+ tile(c,x,y-h,w)}
+function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function tree(x,y,r){rect(x-1,y-6,3,8,'#795e44');tile('#385d484f',x+3,y,7)
+ for(let j=0;j<3;j++){let w=r-j*1.4,t=y-3-j*4;poly('#2a6953',[[x-w,t],[x,t-w*1.8],[x+w,t],[x,t+3]]);poly(j===2?'#8ebe64':'#579957',[[x-w,t],[x,t-w*1.8],[x,t+3]])}}
+function building(i,x,y,k){
+ let l=s.level[i],h=({home:13,tower:41,office:52,shop:13,clinic:30,hall:26,uni:32,mill:18,police:19,fire:16,school:17})[k]+(l-1)*10,w=k==='tower'?21:25,c=B[k][7]
+ tile('#53745d60',x+6,y+1,29)
+ if(k==='park'){tile('#93c65e',x,y,36);tile('#dcd6ab',x,y,22);tile('#58b8c4',x,y,17);for(let a of [-1,1])tree(x+20*a,y,9+l);tree(x,y-10,7);return}
+ if(k==='solar'){for(let a of [-1,1])for(let b of [-1,1]){let u=x+(a-b)*10,v=y+(a+b)*5;box(u,v,17,4,'#326594','#234961','#1d3945');tile('#6aaad5',u-3,v-5,7)}return}
+ if(k==='water'){box(x,y,17,20,'#e8ded1','#b9d5ce','#779a9f');box(x,y,23,11,'#a0e0ed','#65b8d7','#4c879e',18);tile('#437f9a',x,y-29,16);return}
+ if(k==='bus'){box(x,y,25,8,c,'#fbe6aa','#a27f51');for(let j=-1;j<2;j++)box(x+j*9,y+j*4,6,5,'#f4f4df','#5b7980','#46535d',9);return}
+ let glass=k==='office'||k==='tower'
+ box(x,y,w,h,'#eae6d7',glass?'#abccd0':'#f7e3c1',glass?'#62849c':'#baac9d')
+ for(let z=5;z<h-2;z+=7)for(let sign of [-1,1])for(let j=3;j<w-3;j+=6)
+ rect(x+sign*j-2,y+w/2-j/2-z,glass?5:3,4,night&&(i+j+z)%3?'#ffda76':sign===1?'#385869':'#537782')
+ box(x,y,w+1,4,c,c,'#485764',h-3)
+ if(k==='home'){poly('#d87950',[[x-w,y-h],[x,y-h+w/2],[x,y-h-10]]);poly('#984b3c',[[x+w,y-h],[x,y-h+w/2],[x,y-h-10]]);tree(x-23,y+5,6)}
+ else if(k==='clinic'){rect(x-8,y-h-3,16,5,'white');rect(x-2,y-h-8,5,15,'white')}
+ else if(k==='mill'){for(let u of [-9,6])for(let j=0;j<4;j++)box(x+u,y,5,7,j%2?'#df6e4d':'#ddd9c5','#e9b18e',j%2?'#a74e40':'#a3a499',h+j*7)}
+ else if(k==='hall'){box(x,y,13,13,'#608f7d','#f7efda','#d7c6aa',h);rect(x,y-h-31,2,18,'#394d58');rect(x+2,y-h-31,13,7,'#e96f49')}
+ else box(x-5,y,9,4,'#f6f5e8','#bec6c7','#78949a',h+1)
+}
+function render(){
+ g.clearRect(0,0,2220,1280);edges=[]
+ box(1110,638,1040,18,'#a6c27d','#567762','#335d52')
+ let layer=$('layer').selectedIndex
+ for(let i of ids){
+ let [x,y]=pt(i),k=s.t[i],sea=s.land[i]===2,r=rng(i*3751+s.seed)
+ tile(sea?(r()>.5?'#5eafbc':'#60b5c4'):k&&!street(k)?'#cecbb3':['#a5c77e','#afcf86','#a9ca80'][r()*3|0],x,y,40.7)
+ for(let j=0;j<5;j++)rect(x+r()*36-18,y+r()*16-8,sea?8:3,1,sea?'#b5e8dc':'#74985c')
+ if(street(k)){
+ tile('#d9d5c0',x,y,39);tile('#616e76',x,y,22)
+ for(let n of near[i])if(street(s.t[n])){
+ let [u,v]=pt(n),a=(u-x)/2,b=(v-y)/2
+ if(n>i)edges.push([x,y,u,v])
+ poly('#616e76',[[x-a*.56,y+b*.56],[x+a*.44,y+b*1.56],[x+a*1.56,y+b*.44],[x+a*.56,y-b*.56]])
+ rect(x+a*.64,y+b*.64,4,2,'#efdea5')}
+ }
+ }
+ for(let i of ids.slice().sort((i,j)=>pt(i)[1]-pt(j)[1])){
+ let [x,y]=pt(i),k=s.t[i]
+ if(!k&&s.land[i]===1){tree(x-11,y-3,8);tree(x+10,y,10);tree(x-2,y+6,7)}
+ if(k&&!street(k)){
+ building(i,x,y,k)
+ if(s.works?.[i]===s.month){rect(x+22,y-27,2,34,'#de9637');rect(x-8,y-28,36,3,'#f7ba4b');rect(x-6,y-26,1,8,'#584e3f')}}
+
+ if(street(k)&&i%3===0){rect(x+15,y-14,1,19,'#404e57');rect(x+13,y-15,5,3,night?'#ffe595':'#f8f2cd')}
+ }
+ if(night){g.globalCompositeOperation='source-atop';rect(0,0,2220,1280,'#12255077');g.globalCompositeOperation='source-over'}
+ if(layer)for(let i of ids){
+ let [x,y]=pt(i),h=a.local[i],value=layer===7?a.d[i]>=0?100:0:layer===1?kSupply(i):h?.[['','','air','health','edu','safety','access'][layer]]
+ if(value!=null)tile(value>79?'#41ee99bf':value>49?'#ffcf54cc':'#ff5548cc',x,y,37)}
+ dirty=false
+}
+function kSupply(i){return s.t[i]&&!street(s.t[i])?100*a.util:null}
+let motion=matchMedia('(prefers-reduced-motion: reduce)'),clock=0,last=0,pan=null
+function paint(now){
+ let c=screenCtx
+ if(dirty)render()
+ c.save();c.fillStyle=night?'#213a52':'#b5d8d4';c.fillRect(0,0,width,height)
+ c.translate(width/2,height/2);c.scale(scale,scale);c.translate(cx-1110,cy-612)
+ c.drawImage(cache,0,0)
+ for(let j=0;j<edges.length;j+=3){
+ let [x,y,u,v]=edges[j],q=((motion.matches?0:clock)/2050+j*.37)%2;q=q>1?2-q:q
+ let xx=x+(u-x)*q,yy=y+(v-y)*q
+ tile('#314652',xx,yy,7,c);tile(['#ffbf4e','#ef7254','#faf8e7'][j/3%3],xx,yy-3,6,c)}
+ let b=B[tool]||B[s.t[focus]]
+ for(let i of [focus,hover])if(i>=0){
+ let [x,y]=pt(i)
+ if(b?.[6]&&i===(hover>=0?hover:focus))for(let j of ids)if(dist(i,j)<=b[6]+(tool==='inspect'?s.level[i]-1:0))tile('#d4fff55c',...pt(j),39,c)
+ tile(tool==='inspect'||typeof quote(s,i,tool,a.d)==='number'?'#ffffff88':'#d2474b99',x,y,39,c);c.strokeStyle='#fffcda';c.lineWidth=3;c.stroke()}
+ c.restore()
+}
+function pick(e){
+ let box=canvas.getBoundingClientRect(),u=(e.clientX-box.left-width/2)/scale-cx,v=(e.clientY-box.top-height/2)/scale-cy+492
+ return at(R(u/80+v/40),R(v/40-u/80))
+}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pan=[e.clientX,e.clientY,cx,cy,false]}
+canvas.onpointermove=e=>{
+ if(pan){let dx=e.clientX-pan[0],dy=e.clientY-pan[1]
+ if(Math.hypot(dx,dy)>5)pan[4]=true
+ if(pan[4]){cx=cl(pan[2]+dx/scale,-1000,1000);cy=cl(pan[3]+dy/scale,-560,560);hover=-1;return}}
+ hover=pick(e)}
+canvas.onpointerup=e=>{if(pan&&!pan[4]){
+ let i=pick(e)
+ if(tool==='inspect'&&i>=0&&!s.t[i]){
+ let bounds=canvas.getBoundingClientRect(),mx=(e.clientX-bounds.left-width/2)/scale-cx+1110,my=(e.clientY-bounds.top-height/2)/scale-cy+612
+ for(let j of ids)if(['tower','office','clinic','hall','uni'].includes(s.t[j])){
+ let [x,y]=pt(j);if(Math.abs(x-mx)<20&&y-my>5&&y-my<({tower:41,office:52,clinic:30,hall:26,uni:32}[s.t[j]]+10*(s.level[j]-1)))i=j}}
+ apply(i)};pan=null;hover=-1}
+canvas.onpointercancel=canvas.onpointerleave=()=>{pan=null;hover=-1}
+canvas.onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?.9:1.1)}
+$('layer').onchange=()=>{dirty=true;key()}
+new ResizeObserver(resize).observe(canvas)
+const slot='lowkey.council.1',num=n=>R(n).toLocaleString('en-US'),money=n=>(n<0?'−':'')+'$'+(Math.abs(n)>=1000?(Math.abs(n)/1000).toFixed(2)+'M':num(Math.abs(n))+'k'),pct=n=>R(n)+'%',signed=n=>(n>0?'+':'')+money(n),
+safe=t=>String(t).replace(/[&<>"']/g,'').slice(0,24),row=(l,v)=>'<div class="row"><span>'+l+'</span><b>'+v+'</b></div>',bar=(l,v,t=pct(v))=>row(l,t)+'<div class="bar"><i style="width:'+cl(v)+'%;background:'+(v<50?'#d77952':'#299174')+'"></i></div>',
+title=t=>'<div class="k">'+t+'</div>',btn=(label,action,cls='wide')=>'<button class="'+cls+'" onclick="'+action+'">'+label+'</button>',
+tabs=['City','Build','Budget','Council','Trends'],modal=$('modal'),panel=$('panel')
+let s,a,tool='inspect',page=0,rate=0,elapsed=0,toastTimer,category=0
+try{s=JSON.parse(localStorage.getItem(slot));a=analyse(s)}catch{s=create();a=analyse(s)}
+function save(){try{localStorage.setItem(slot,JSON.stringify(s));$('save').textContent='✓ Saved locally'}catch{$('save').textContent='Save unavailable'}}
+function toast(t){clearTimeout(toastTimer);$('msg').textContent=t;toastTimer=setTimeout(()=>$('msg').textContent='',2400)}
+function speed(n){rate=n;elapsed=0;document.querySelectorAll('.dock button').forEach((b,i)=>b.classList.toggle('sel',[0,1,2,4][i]===n))}
+function key(){lastHover=-2;let j=$('layer').selectedIndex;$('key').textContent=tool!=='inspect'?(B[tool]?.[0]||tool.toUpperCase())+' · Tap a tile':j?(j===7?'Green linked · Red isolated':'Green 80+ · Gold 50+ · Red below 50'):''}
+function show(n){if(n===2)speed(0);page=n;tool='inspect';focus=-1;key();refresh();panel.scrollTop=0}
+function selectTool(k){tool=k;focus=-1;key();refresh();panel.scrollTop=0;if(innerWidth<=760)$('map').scrollIntoView({block:'nearest'})}
+function apply(i){
+ if(i<0)return
+ if(tool==='inspect'){page=0;focus=i;refresh();panel.scrollTop=0;return}
+ let price=quote(s,i,tool),err=build(s,i,tool)
+ if(err)return toast(err)
+ toast((B[tool]?.[0]||'Works')+' · −'+money(price));update()}
+function update(){a=analyse(s);dirty=true;save();refresh()}
+function advice(){
+ if(a.util<.995)return 'Short on '+(a.water<a.power?'water. Upgrade Water works':'power. Upgrade the Solar plant')+' or raise Utilities funding to restore jobs.'
+ if(a.net<0)return 'Running a deficit. Review taxes, interest and staffing in Budget.'
+ if(a.employment<.94)return 'Add jobs near roads. Offices benefit from strong education. Factories pollute nearby homes.'
+ if(a.capacity-a.pop<1200)return 'Housing is tight. Upgrade residences or add apartments near services.'
+ if(a.eco<90)return 'Plant parks near homes, upgrade factories and use transit to clear the air.'
+ return 'Check Council for your least satisfied voters before the next election.'}
+function overview(){
+ if(focus>=0){
+ let i=focus,k=s.t[i],b=B[k],h=a.local[i],q=quote(s,i,'up'),z=quote(s,i,'clear')
+ return '<small>Plot '+String.fromCharCode(65+X(i))+(Y(i)+1)+' · '+(a.d[i]>=0?'Connected':'No road')+'</small><h2>'+(b?.[0]||['Meadow','Woodland','Water'][s.land[i]])+'</h2><p>'+(b?.[8]||'Choose a tool in Build, then tap a connected tile.')+'</p>'+
+ (b&&!street(k)?row('Level',s.level[i]+' / 3')+row('Base upkeep',money(b[2]*factor(s,i))+'/mo')+(b[4]?row('Potential jobs',num(b[4]*factor(s,i))):'')+(b[6]?row('Reach',b[6]+s.level[i]-1+' tiles'):''):'')+
+ (h?row('Residents',num(h.occ*50)+' / '+num(cap(s,i)*50))+['air','health','edu','safety','access'].map((v,j)=>bar(['Air quality','Health','Education','Safety','Access'][j],h[v])).join(''):'')+
+ (typeof q==='number'?btn('Upgrade · '+money(q),'improve('+i+')','wide primary'):'')+
+ (typeof z==='number'?btn('Demolish · $70k','removePlot('+i+')'):'')+btn('City overview','show(0)')}
+ return '<small>'+regions[s.region]+' · Seed '+s.seed+'</small><h2>'+modes[s.mode][0]+'</h2><p>'+modes[s.mode][1]+'</p>'+
+ (s.mode===5?row('Clean streak',s.streak+' / 6'):s.mode===2?row('Debt',money(s.debt)):'')+
+ bar('Next election',s.month%48/48*100,(48-s.month%48)+' mo')+
+ '<div class="box"><b>Planning desk</b><p>'+advice()+'</p>'+btn('Open construction →','show(1)','wide primary')+'</div>'+
+ title('City capacity')+row('Housing',num(a.pop)+' / '+num(a.capacity))+row('Jobs / workforce',num(a.jobs)+' / '+num(a.labor))+
+ ['Power','Water'].map((v,j)=>{let n=j?a.water:a.power;return bar(v,100*n/a.demand,num(n)+' / '+num(a.demand))}).join('')+
+ title('Living conditions')+bar('Air quality',a.eco)+bar('Education',a.school)+row('Unemployment',pct(100-a.employment*100))+row('Crime',pct(a.crime))+row('Traffic',pct(a.traffic))+row('Rent pressure',pct(a.rent))}
+function improve(i){let err=build(s,i,'up');if(err)return toast(err);update()}
+function removePlot(i){let err=build(s,i,'clear');if(err)return toast(err);focus=-1;update()}
+function construction(){
+ let b=B[tool]
+ return '<div class="row"><h2>Construction</h2>'+btn('Inspect','show(0)','')+'</div><p>'+(b?b[8]+' '+money(b[2])+' monthly upkeep.':tool==='up'?'Tap a building to upgrade. Level 2 costs 72% of base price, level 3 costs 144%.':tool==='clear'?'Tap to demolish for $70k. Occupied homes and vital roads are protected.':'Select a project, then tap a plot next to a road. Clearing trees adds $35k.')+'</p><div class="grid">'+
+ Object.keys(B).slice(0,-2).concat(['up','clear']).map(k=>{let t=B[k];return btn('<span class="dot" style="background:'+(t?.[7]||'#7b8885')+'"></span>'+(t?.[0]|| (k==='up'?'Upgrade':'Demolish'))+'<b>'+(t?money(t[1]):k==='up'?'By level':'$70k')+'</b>',"selectTool('"+k+"')",k===tool?'sel':'')}).join('')+'</div>'}
+function budget(){
+ let controls=(labels,k,min,max,step)=>labels.map((l,i)=>'<label>'+row(l+' · '+money((k==='tax'?a.tax:a.ops)[i]),'<output>'+s[k][i]+'%</output>')+'<input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+s[k][i]+'" oninput="this.parentNode.querySelector(\'output\').value=this.value+\'%\'" onchange="s.'+k+'['+i+']=+this.value;update()"></label>').join('')
+ return '<h2>Monthly budget</h2>'+row('Tax income',money(a.total))+row('Operations & interest',money(a.expense))+row('Forecast',signed(a.net))+
+ title('Tax rates')+controls(taxNames,'tax',4,18,1)+title('Service funding')+controls(services,'fund',50,150,5)+row('Other operations',money(a.base+a.extra))+row('Debt · 0.5% monthly',money(s.debt))+row('Interest',money(a.interest))+'<div class="grid">'+btn('Borrow $1M','loan(1)')+btn('Repay up to $1M','loan(-1)')+'</div><p>Debt ceiling $25M. Higher business taxes reduce hiring. High residential taxes cost votes.</p>'}
+function loan(n){let v=n>0?Math.min(25000-s.debt,1000):-Math.min(s.debt,1000,Math.max(0,s.cash));if(!v)return toast('No funds or credit available');s.debt+=v;s.cash+=v;update()}
+function council(){return '<h2>Voting forecast</h2><p>Win at least 50% every 48 months. Opinions shift gradually as living conditions change.</p>'+a.votes.map(([v,n],i)=>bar(groups[i]+' · '+num(n*50),v/(n||1))+'<p>'+['Jobs and access','Education and parks','Care and safety','Business taxes and traffic','Air, safety and parks'][i]+'</p>').join('')+title('Active measures')+(Object.entries(s.effects).map(([k,v])=>row(k,v+' mo')).join('')||'No temporary measures')+title('City journal')+(s.log.map(([m,t])=>'<p>Month '+m+' · '+t+'</p>').join('')||'First briefing in month 5.')}
+function trends(){
+ return '<h2>City records</h2><p>Last '+s.history.length+' months · monthly closing figures</p>'+(!s.history.length?btn('Record the first month','advance()'):'')+['Residents','Treasury','Operating balance','Happiness','Air quality','Support','Traffic','Crime'].map((l,i)=>{
+ let data=s.history.map(x=>x[i]),hi=Math.max(...data),lo=Math.min(...data),fmt=i===0?num:i<3?money:pct
+ if(!data.length)return ''
+ let points=data.map((v,j)=>[j*300/(data.length-1||1),54-49*(v-lo)/(hi-lo||1)].join(',')).join(' ')
+ return '<div class="box">'+row(l,fmt(data.at(-1)))+'<svg viewBox="0 0 300 60"><polygon points="0,59 '+points+' 300,59" fill="#c6e6d5"/><polyline points="'+points+'" stroke="#176659" stroke-width="2" fill="none"/></svg>'+row('Low '+fmt(lo),'High '+fmt(hi))+'</div>'}).join('')}
+function refresh(){
+ $('stats').innerHTML=[['Treasury',money(s.cash),s.cash<0],['Monthly',signed(a.net),a.net<0],['Population',num(a.pop)],['Happiness',pct(a.happy)],['Utilities',pct(100*a.util),a.util<.995],['Support',pct(a.support),a.support<50]].map(([l,t,b])=>'<div><small>'+l+'</small><b class="'+(b?'bad':b===false?'good':'')+'">'+t+'</b></div>').join('')
+ $('name').textContent=s.name;$('date').textContent='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[s.month%12]+' '+(2027+Math.floor(s.month/12))
+ $('tabs').innerHTML=tabs.map((t,i)=>btn(t,'show('+i+')',page===i?'sel':'')).join('')
+ let scroll=panel.scrollTop;panel.innerHTML=[overview,construction,budget,council,trends][page]();panel.scrollTop=scroll}
+function popup(html,lock=false){speed(0);modal.innerHTML=html;modal.oncancel=e=>{if(lock)e.preventDefault()};if(!modal.open)modal.showModal();modal.scrollTop=0}
+function help(){popup('<small>Mayor’s handbook</small><h2>Welcome to Microstate</h2><p>Start paused. Drag the map, zoom with + and −, tap a plot to inspect it. Use Step for one month or 1× to run. Space pauses. Escape returns to inspection.</p><h3>First three moves</h3><p>1. In Budget, raise Utilities to 120% to cover starting demand.<br>2. In Build, select Offices. Tap a free plot beside a road, and keep homes near schools.<br>3. Add parks near homes, then run a few months and check Council.</p><h3>Growth & elections</h3><p>Each group of 50 residents has a home, preferences and a memory of local conditions. Jobs attract newcomers. Poor services drive them out. The average vote must round to 50% every four years. Below −$2M or at zero population, you lose. Sandbox has rescue funds.</p><h3>Map & finance</h3><p>Connect roads to the west gate. Bridges are automatic. Green overlay tiles score 80 or higher. Upgrades increase capacity to 165% then 250% and extend service range. Upgrading factories lowers emissions. Monthly balance excludes construction, loans and one-off events.</p><p>One local autosave per browser. New cities replace it. All figures are fictional.</p>'+btn('Return to city','modal.close()','wide primary'))}
+function newCity(){popup('<small>City charter</small><h2>New city</h2><p>Starting replaces the current local save.</p><label>City name<input maxlength="24" id="town" value="Alder Bay"></label>'+title('Scenario')+'<select id="mode" onchange="brief()">'+modes.map(m=>'<option>'+m[0]+' · '+m[2]+'</option>').join('')+'</select><p id="brief"></p>'+title('Region')+'<select id="region">'+regions.map(v=>'<option>'+v+'</option>').join('')+'</select>'+title('Map seed')+'<input type="number" id="seed" min="1" max="999999" value="'+(1+Math.floor(Math.random()*99999))+'">'+btn('Start city','launch()','primary wide')+btn('Cancel','modal.close();check()'),true);brief()}
+function brief(){$('brief').textContent=modes[$('mode').selectedIndex][1]}
+function launch(){s=create($('mode').selectedIndex,cl(Math.floor(+$('seed').value||42),1,999999),$('region').selectedIndex,safe($('town').value).trim()||'Alder Bay');modal.close();$('layer').selectedIndex=0;center();a=analyse(s);show(0);save();window.scrollTo(0,0)}
+function check(){
+ if(s.end)return popup('<small>'+modes[s.mode][0]+' · Month '+s.month+'</small><h2>'+s.end+'</h2>'+row('Support',pct(a.support))+row('Residents',num(a.pop))+row('Treasury',money(s.cash))+btn('Continue in Sandbox','s.mode=1;delete s.end;modal.close();update()','wide primary')+btn('New city','newCity()'),true)
+ if(s.event===-1)return popup('<h2>Election results</h2><p>'+s.rating+'% support · '+(s.rating>=50?'Re-elected':'Advisory vote lost')+'</p>'+btn('Continue','delete s.event;modal.close();update()'),true)
+ if(s.event!=null){let e=events[s.event];popup('<small>Decision · Month '+s.month+'</small><h2>'+e[0]+'</h2><p>'+e[1]+'</p>'+[0,1].map(j=>{let cost=R(e[5+j*4]*(s.event===8?cl(1-a.fire,.1,1):1));return btn(e[2+j*4]+(cost>0?' · '+money(cost):''),'resolveEvent('+j+')',j?'wide':'wide primary')}).join('')+(s.event===4?btn('Negotiate 700 jobs · 16% tax cut for 5 years','partialDeal()'):''),true)}
+}
+function partialDeal(){s.effects.tech=60;s.effects.partial=60;note(s,'Tech campus · negotiated 700 jobs');delete s.event;modal.close();update()}
+function resolveEvent(j){decision(s,j);modal.close();update()}
+function advance(){let old=s.people.length;tick(s);update();check()
+ if(!modal.open&&Math.abs(s.people.length-old)>=10)toast((s.people.length>old?'+':'')+num((s.people.length-old)*50)+' residents')}
+function frame(now){
+ let dt=Math.min(150,now-last)
+ if(dt>=33){last=now;if(rate&&!modal.open&&!document.hidden&&!document.activeElement.matches('input[type=range]:active')){clock+=dt*rate;elapsed+=dt*rate;if(elapsed>=2400){elapsed=0;advance()}}
+ if(dirty||pan||hover>=0||rate&&!motion.matches||lastHover!==hover||oldFocus!==focus){paint(now);lastHover=hover;oldFocus=focus}}
+ requestAnimationFrame(frame)}
+let lastHover=-1,oldFocus=-1
+document.addEventListener('keydown',e=>{if(modal.open||e.target.matches('input,select,button'))return;if(e.key==='Escape')show(0);if(e.code==='Space'){e.preventDefault();speed(rate?0:1)}})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)speed(0)})
+resize();speed(0);refresh();save();check();requestAnimationFrame(frame)
+</script></body></html>

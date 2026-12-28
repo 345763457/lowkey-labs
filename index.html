@@ -202,11 +202,85 @@ nav{gap:14px;order:3;width:100%;overflow-x:auto}
 }
 
 </style>
+<meta name="color-scheme" content="light dark">
+<script>
+(()=>{
+ const key='lowkey-labs-new-year',root=document.documentElement
+ const valid=v=>['on','off'].includes(v)?v:'auto'
+ let pref='auto',timer
+ try{pref=valid(localStorage.getItem(key))}catch{}
+ function active(v,d){
+   return v==='on'||(v==='auto'&&(d.getMonth()===0||(d.getMonth()===11&&d.getDate()>=28)))
+ }
+ function apply(){
+   const now=new Date(),enabled=active(pref,now)
+   root.toggleAttribute('data-winter',enabled)
+   const status=document.getElementById('season-status')
+   if(status){
+     document.querySelectorAll('[name="season"]').forEach(input=>input.checked=input.value===pref)
+     status.textContent=pref==='auto'?'Dec 28 – Jan 31 · '+(enabled?'Active':'Inactive'):enabled?'On year-round':'Off year-round'
+     document.querySelector('.hero-art').ariaLabel=enabled?'Snowy mountain cabin and a decorated fir tree':'Abstract orbital illustration'
+     document.dispatchEvent(new Event('winterchange'))
+   }
+   clearTimeout(timer)
+   const tomorrow=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)
+   timer=setTimeout(apply,tomorrow-now+100)
+ }
+ apply()
+ addEventListener('storage',e=>{if(e.key===key||e.key===null){pref=valid(e.newValue);apply()}})
+ addEventListener('pageshow',apply)
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)apply()})
+ document.addEventListener('DOMContentLoaded',()=>{
+   const menu=document.getElementById('settings')
+   menu.addEventListener('change',e=>{
+     pref=valid(e.target.value)
+     try{localStorage.setItem(key,pref)}catch{}
+     apply()
+   })
+   document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false})
+   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus()}})
+   menu.addEventListener('focusout',e=>{if(e.relatedTarget&&!menu.contains(e.relatedTarget))menu.open=false})
+   apply()
+ })
+})()
+</script>
+<style>
+#settings{margin:0;padding:0;border:0}
+.nav-actions{position:relative}
+#settings summary{list-style:none;font:23px/1 system-ui}
+#settings summary::-webkit-details-marker{display:none}
+#settings[open] summary{background:var(--soft)}
+#settings fieldset{position:absolute;right:0;top:calc(100% + 12px);z-index:2;width:min(284px,calc(100vw - 28px));margin:0;padding:17px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 46px #010d2029}
+#settings legend{float:left;font-size:16px;font-weight:750;margin-bottom:10px;padding:0}
+#settings .modes{display:flex;clear:both;gap:4px}
+.modes label{flex:1;position:relative;cursor:pointer}
+.modes input{position:absolute;opacity:0}
+.modes span{display:block;text-align:center;background:var(--soft);border-radius:5px;padding:10px 0;font-size:14px;font-weight:650}
+.modes input:checked+span{background:var(--primary);color:var(--primary-text)}
+.modes input:focus-visible+span,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#season-status{display:block;color:var(--muted);font-size:13px;margin-top:10px}
+@media(max-width:960px){.nav{flex-wrap:wrap;padding:10px 0;gap:10px}nav{order:3;width:100%;overflow:auto}html{scroll-padding-top:124px}}
+@media(max-width:410px){.nav-actions{gap:4px}.nav-actions .theme-toggle{width:38px}.brand{gap:5px}.nav .repo{padding:7px 4px}}
+@media(max-width:355px){.nav .brand{font-size:10px}.nav .mark{display:none}}
+#snow-art,.lights{display:none}
+html[data-winter]{--paper:#f1f7fb;--ink:#10253d;--surface:#fff;--header:#f1f7fbfa;--line:#cadbe6;--soft:#ddecf5;--accent:#116680;--muted:#485f74;--status:#116650;--primary:#123052;--primary-hover:#174b72;--focus:#16859c}
+html[data-winter][data-theme="dark"]{--paper:#091522;--ink:#f2f8ff;--surface:#112438;--header:#091522fa;--line:#2a435b;--soft:#1f3850;--accent:#89ddf5;--muted:#b1c8dc;--status:#85e2ce;--primary:#a3e9ff;--primary-hover:#cbf4ff;--primary-text:#081c31;--focus:#9be9ff}
+[data-winter] .play-link{background:#a3e9ff;border-color:#73cede;color:#10253d}
+[data-winter] .play-link:hover{background:#c5f2ff}
+[data-winter] .mark{background:#123052;color:#a3e9ff}
+[data-winter] .hero-art{background:#102442}
+[data-winter] .hero-art>:not(canvas),[data-winter] .hero-art:before,[data-winter] .hero-art:after{display:none}
+[data-winter] #snow-art{display:block;position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;object-fit:cover}
+[data-winter] .lights{display:flex;justify-content:space-around;position:absolute;inset:100% 0 auto;height:10px;pointer-events:none;overflow:hidden}
+.lights i{width:5px;height:7px;border-radius:2px 2px 6px 6px;background:currentColor;color:#ff766d;box-shadow:0 0 6px currentColor}
+.lights i:nth-child(4n+2){color:#45cfb6}.lights i:nth-child(4n+3){color:#ffbf45}.lights i:nth-child(4n){color:#64b9fa}
+@media(max-width:590px){[data-winter] .hero-art{aspect-ratio:1.12}}
+</style>
 </head>
 <body>
-<header><div class="wrap nav"><a class="brand" href="#home"><span class="mark" aria-hidden="true">L</span>LOWKEY LABS</a><nav aria-label="Main navigation"><a href="#home">Home</a><a href="#games">Games</a><a href="#experiments">AI Experiments</a><a href="#devlog">Devlog</a><a href="#about">About</a></nav><div class="nav-actions"><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false" title="Switch to dark theme"><span class="moon" aria-hidden="true">☾</span><span class="sun" aria-hidden="true">☀</span></button><a class="repo" href="https://github.com/345763457/lowkey-labs">GitHub ↗</a></div></div></header>
+<header><div class="wrap nav"><a class="brand" href="#home"><span class="mark" aria-hidden="true">L</span>LOWKEY LABS</a><nav aria-label="Main navigation"><a href="#home">Home</a><a href="#games">Games</a><a href="#experiments">AI Experiments</a><a href="#devlog">Devlog</a><a href="#about">About</a></nav><div class="nav-actions"><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false" title="Switch to dark theme"><span class="moon" aria-hidden="true">☾</span><span class="sun" aria-hidden="true">☀</span></button><details id="settings"><summary class="theme-toggle" aria-label="Settings" title="Settings">⚙︎</summary><fieldset><legend>New Year theme</legend><div class="modes"><label><input type="radio" name="season" value="auto"><span>Auto</span></label><label><input type="radio" name="season" value="on"><span>On</span></label><label><input type="radio" name="season" value="off"><span>Off</span></label></div><small id="season-status" aria-live="polite"></small></fieldset></details><a class="repo" href="https://github.com/345763457/lowkey-labs">GitHub ↗</a></div></div><div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></header>
 <main class="wrap" id="home">
-<section class="hero"><div><p class="kicker">Game development portfolio</p><h1>Small games.<span>Big systems.</span></h1><p class="lead">An independent development portfolio exploring game mechanics, intelligent agents, physics, and simulations — one experiment at a time.</p><div class="actions"><a class="btn" href="neural.html">Play Neural Arena →</a><a class="btn alt" href="#games">Explore projects ↓</a></div></div><div class="hero-art" aria-label="Abstract orbital illustration"><div class="art-top"><strong>LOWKEY / LABS</strong><span>PORTFOLIO / LIVE</span></div><div class="orbit"><b>LL</b></div><div class="dot"></div><div class="art-bottom"><span>BUILD • TEST • ITERATE</span><span>EST. 2026</span></div></div></section>
+<section class="hero"><div><p class="kicker">Game development portfolio</p><h1>Small games.<span>Big systems.</span></h1><p class="lead">An independent development portfolio exploring game mechanics, intelligent agents, physics, and simulations — one experiment at a time.</p><div class="actions"><a class="btn" href="neural.html">Play Neural Arena →</a><a class="btn alt" href="#games">Explore projects ↓</a></div></div><div class="hero-art" aria-label="Abstract orbital illustration"><canvas id="snow-art" width="192" height="192" aria-hidden="true"></canvas><div class="art-top"><strong>LOWKEY / LABS</strong><span>PORTFOLIO / LIVE</span></div><div class="orbit"><b>LL</b></div><div class="dot"></div><div class="art-bottom"><span>BUILD • TEST • ITERATE</span><span>EST. 2026</span></div></div></section>
 <div class="stats"><div class="stat"><strong>07</strong><span>Game projects</span></div><div class="stat"><strong>04</strong><span>AI experiments</span></div><div class="stat"><strong>07</strong><span>Playable demos</span></div></div>
 <section class="section" id="games"><div class="section-top"><div><p class="kicker">Projects</p><h2>Games</h2></div><p>Play six browser games, from tuning a territory bot to solving sliding puzzles.</p></div><div class="cards"><article class="game"><a class="art" href="neural.html" aria-label="Play Neural Arena" style="background:#0b1522;text-decoration:none"><div style="display:grid;grid-template-columns:repeat(11,21px);gap:2px;transform:rotate(-8deg)"><span style="height:21px;background:#23605d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#23605d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#23605d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#23605d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#192939;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#192939;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#192939;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#67403e;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#67403e;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#67403e;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#67403e;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#23605d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#23605d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px">◈</span><span style="height:21px;background:#23605d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#35445b;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#192939;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#192939;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#192939;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#67403e;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#67403e;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#67403e;border-radius:3px;text-align:center;color:#ffde92;line-height:21px">◈</span><span style="height:21px;background:#67403e;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#23605d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#23605d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#23605d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#35445b;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#192939;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#192939;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#192939;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#67403e;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#67403e;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#67403e;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#67403e;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#23605d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#23605d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#55f2dc;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#23605d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#192939;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#192939;border-radius:3px;text-align:center;color:#ffde92;line-height:21px">◈</span><span style="height:21px;background:#192939;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#67403e;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#ff836d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#67403e;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#67403e;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#23605d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#23605d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#23605d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#23605d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#192939;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#192939;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#192939;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#35445b;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#67403e;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#67403e;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#67403e;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#23605d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#23605d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px">◈</span><span style="height:21px;background:#23605d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#23605d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#192939;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#192939;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#192939;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#35445b;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#67403e;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#67403e;border-radius:3px;text-align:center;color:#ffde92;line-height:21px">◈</span><span style="height:21px;background:#67403e;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#23605d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#23605d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#23605d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#23605d;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#192939;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#192939;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#192939;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#67403e;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#67403e;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#67403e;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span><span style="height:21px;background:#67403e;border-radius:3px;text-align:center;color:#ffde92;line-height:21px"></span></div></a><div class="game-content"><div class="meta"><span>AI / Strategy</span><span class="status">Playable</span></div><h3>Neural Arena</h3><p>Tune a territory bot, challenge a neural network and compare strategies across 24 mirrored matches.</p><a class="play-link" href="neural.html">Play Neural Arena →</a><details><summary>Technical details</summary><p>Shortest-path routing, simultaneous moves, six weighted features and an evolved 6–5–1 network. Review each turn with the replay slider.</p><p><a href="https://github.com/345763457/lowkey-labs/blob/main/neural.html">View source</a></p></details></div></article><article class="game"><a class="art" style="background:#142125;text-decoration:none" href="gridlock.html" aria-label="Play Gridlock"><div style="display:grid;grid-template-columns:repeat(7,19px);gap:2px;transform:rotate(-9deg)"><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#52636b;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#52636b;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#52636b;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;border:1px dashed #d1fc64;color:#d1fc64">●</span><span style="background:#52636b;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#52636b;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#52636b;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#52636b;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#d1fc64;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925">●</span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#52636b;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#52636b;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#52636b;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#52636b;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span><span style="background:#223337;border-radius:4px;line-height:19px;height:19px;text-align:center;color:#172925"></span></div></a><div class="game-content"><div class="meta"><span>Logic / Puzzle</span><span class="status">Playable</span></div><h3>Gridlock</h3><p>One swipe moves every piece. Lock matching symbols in place across 30 puzzles or generate a board from a seed.</p><a class="play-link" href="gridlock.html">Play Gridlock →</a><details><summary>Technical details</summary><p>Breadth-first search checks each puzzle and finds shortest routes for hints. Undo moves or replay a board to improve your score.</p><p><a href="https://github.com/345763457/lowkey-labs/blob/main/gridlock.html">View source</a></p></details></div></article><article class="game"><a class="art gameplay-art" style="background:#102237" href="arrivals.html"><canvas id="airport" width="560" height="148" style="position:absolute;height:100%;right:-12%;image-rendering:pixelated"></canvas><b style="position:absolute;left:6%;font:900 28px Arial;color:#fff">ARRIVALS</b></a><div class="game-content"><div class="meta"><span>Story / Puzzle</span><span class="status">Playable</span></div><h3>Arrivals</h3><p>Take the passenger seat in six fictional airport interviews. Read your travel notes and adapt to a last-minute flight change.</p><a class="play-link" href="arrivals.html">Play Arrivals →</a><details><summary>Technical details</summary><p>Original pixel art, English and Russian dialogue, three difficulty levels and local checkpoints.</p><p><a href="https://github.com/345763457/lowkey-labs/blob/main/arrivals.html">View source</a></p></details></div></article>
 <article class="game"><a class="art gameplay-art triad-art" href="games/triad-chess/" aria-label="Play Triad Chess"><img src="triad-gameplay.jpg" alt="Actual Triad Chess gameplay on a circular board with three coloured kingdoms and ability die" width="1348" height="926" loading="lazy"><label>Gameplay screenshot</label></a><div class="game-content"><div class="meta"><span>Strategy / Board</span><span class="status">Playable</span></div><h3>Triad Chess</h3><p>Three kingdoms, one circular board. Choose your colour and outplay two computer opponents using six optional dice abilities.</p><a class="play-link" href="games/triad-chess/">Play Triad Chess →</a><details><summary>Technical details</summary><p>168 cells, 48 pieces, legal move generation, checkmate, six powers, three AI levels, local saves and 15 passing engine tests.</p><p><a href="https://github.com/345763457/lowkey-labs/tree/main/games/triad-chess">View source and documentation</a></p></details></div></article>
@@ -258,5 +332,82 @@ r(0,123,560,25,'#643e39');r(0,123,560,4,'#d49056');r(0,143,560,5,'#2b2632')
 r(290,80,68,42,'#162438');r(293,83,62,35,'#2c4057');r(319,120,10,11,'#142033');r(302,129,44,4,'#122136');r(321,97,7,7,'#526578')
 r(447,118,14,10,'#1e3149');r(450,109,8,12,'#813b2e');r(447,107,14,7,'#ca6242');r(478,124,40,8,'#d8c9a8');r(473,122,40,6,'#f6edd7');r(384,125,30,12,'#182e50');r(395,128,7,5,'#f3bd61')
 }
-paint()})()</script></body>
+paint()})()</script><script>
+(()=>{
+ const cv=document.getElementById('snow-art'),c=cv.getContext('2d'),still=document.createElement('canvas')
+ still.width=still.height=192
+ const g=still.getContext('2d')
+ let seed=173
+ function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+ function r(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+ function star(x,y,k,col){r(x-k,y,2*k+1,1,col);r(x,y-k,1,2*k+1,col)}
+ function glow(x,y,k,col){let f=g.createRadialGradient(x,y,0,x,y,k);f.addColorStop(0,col);f.addColorStop(1,col.slice(0,7)+'00');r(x-k,y-k,k*2,k*2,f)}
+ let sky=g.createLinearGradient(0,0,0,148)
+ ;['#081730','#163560','#3476a1','#98dcd9'].forEach((col,i)=>sky.addColorStop(i/3,col))
+ r(0,0,192,192,sky)
+ for(let x=0;x<192;x++){
+ let y=52+12*Math.sin(x*.055)+6*Math.sin(.11*x)
+ for(let i=0;i<29;i++)r(x,y-i,1,1,'rgba(72,255,199,'+(.24*(1-i/29)*(.7+.3*Math.cos(x*.45)))+')')
+ }
+ for(let i=0;i<110;i++)r(rand()*192,rand()*89,1,1,'#c9eafa')
+ for(let [x,y] of [[26,32],[90,21],[167,54],[71,62],[106,40]])star(x,y,2,'#d5f7ff')
+ glow(49,44,33,'#fbe4af77')
+ for(let i=-12;i<=12;i++){let w=Math.round(Math.sqrt(150-i*i));r(49-w,44+i,w*2+1,1,'#fff0be')}
+ for(let [x,y,h] of [[12,68,62],[94,55,84],[53,73,64],[172,64,85]]){
+ for(let i=0;i<h;i++){let w=Math.floor(i*.86);r(x-w,y+i,2*w+1,1,'#34547e');r(x-w,y+i,w,1,'#547eaa')
+ if(i<15+Math.sin(i)*3){r(x-w,y+i,w+1,1,'#d9faff');r(x,y+i,w+1,1,'#86bed5')}}
+ }
+ function tree(x,y,h,near){
+ r(x-1,y-h,3,h,'#102540')
+ for(let j=0;j<3;j++){
+ let top=y-h+Math.floor(j*h*.24)
+ for(let i=0;i<h*.43;i++){
+ let w=Math.ceil(i*(.36+j*.09))
+ r(x-w,top+i,w*2+1,1,near?'#0b243b':'#1c4367')
+ if(near&&i<h*.23)r(x-w,top+i,w+1,1,'#47829b')
+ }}
+ }
+ for(let x=0;x<200;x+=4)tree(x,125,18+rand()*28,false)
+ for(let x=0;x<192;x++)r(x,120+7*Math.sin(x*.05),1,90,'#a0cde3')
+ tree(5,141,78,true);tree(23,133,50,true);tree(182,139,68,true)
+ r(37,109,58,30,'#5e3544');r(65,109,30,30,'#392c46');r(77,88,7,16,'#422a39');r(76,87,9,3,'#cdefff')
+ for(let i=0;i<25;i++){r(50-i,88+i,30+2*i,1,'#5577a1');r(50-i,88+i,2*i+1,1,'#5e3544');r(50-i,87+i,5,4,'#f1fbff');r(50+i,87+i,32,3,'#b5dcee')}
+ r(75,110,30,4,'#d9f7ff');r(33,113,5,26,'#321e32');r(55,119,9,20,'#271e30')
+ for(let x of [41,77]){glow(x+5,123,19,'#ff9e4855');r(x,117,10,12,'#ffc267');r(x+4,117,2,12,'#683744');r(x,122,10,1,'#683744')}
+ r(47,103,6,6,'#ffcb7a')
+ for(let x=0;x<192;x++){let y=141+6*Math.sin(x*.054);r(x,y,1,60,'#d8f3fc');r(x,160+6*Math.cos(x*.05),1,45,'#8bbbdc');r(x,174+4*Math.sin(x*.06),1,30,'#4a79a7')}
+ for(let y=139;y<192;y++){let x=58+Math.sin((y-139)*.112)*16;r(x,y,(y-130)/2,1,'#638dbb')}
+ r(126,117,9,36,'#432833')
+ for(let j=0;j<5;j++){
+ let y=40+j*17,h=28+j*2
+ for(let i=0;i<h;i++){
+ let w=Math.round(i*(.55+.13*j));r(130-w,y+i,w*2+1,1,'#093448');r(130-w,y+i,w*1.25,1,'#10605e')
+ if(i<12)r(130-w,y+i,w+1,1,'#7bc8c6')
+ if(i>h-4)r(130-w,y+i,2*w+1,1,'#092942')
+ }
+ for(let i=-j-1;i<=j+1;i++){
+ let x=130+i*5,y1=y+h-6-Math.round(5*(i/(j+1))**2),color=['#ff836e','#ffe18a','#69fdde','#ffe18a'][(i+2*j+9)%4]
+ glow(x,y1,5,color+'99');r(x-1,y1-1,3,3,color)
+ }}
+ glow(130,37,17,'#ffcc6099');star(130,37,7,'#ffda6d');star(130,37,4,'#fff9db');r(128,35,5,5,'#fff9db')
+ for(let [x,y,col] of [[107,147,'#e35a55'],[135,150,'#da5056'],[148,144,'#1b9e94']]){r(x,y,12,10,col);r(x+5,y,2,10,'#ffdd82');r(x-1,y,14,2,'#ffdd82')}
+ tree(2,196,48,true);tree(186,197,61,true)
+ const snow=Array.from({length:95},()=>[rand()*192,rand()*192,3+rand()*9])
+ const motion=matchMedia('(prefers-reduced-motion: reduce)')
+ let id,visible=true
+ function draw(){
+ c.drawImage(still,0,0);c.fillStyle='#ffffffd9'
+ const t=motion.matches?0:performance.now()/1000
+ for(let [x,y,v] of snow){let k=v>10?2:1;c.fillRect(Math.floor(x+3*Math.sin(t+.2*y)),Math.floor((y+t*v)%192),k,k)}
+ if(!motion.matches)id=setTimeout(draw,65)
+ }
+ function refresh(){clearTimeout(id);if(visible&&!document.hidden&&document.documentElement.hasAttribute('data-winter'))draw()}
+ document.addEventListener('winterchange',refresh)
+ document.addEventListener('visibilitychange',refresh)
+ motion.addEventListener('change',refresh)
+ if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting;refresh()}).observe(cv)
+ refresh()
+})()
+</script>
+</body>
 </html>

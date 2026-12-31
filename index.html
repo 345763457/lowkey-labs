@@ -7,6 +7,628 @@
 <title>LOWKEY LABS — Game Development Portfolio</title>
 <meta name="theme-color" content="#f6f7f3">
 <script>
+const localeKey='lowkey-labs-language',languages=['en','ru','zh-Hans']
+function preferred(v){
+ if(languages.includes(v))return v
+ const base=navigator.language.split('-')[0]
+ return base==='zh'?'zh-Hans':base==='ru'?'ru':'en'
+}
+let locale=preferred()
+try{locale=preferred(localStorage.getItem(localeKey))}catch{}
+document.documentElement.lang=locale
+const dictionary=new Map(Object.entries({
+ "LOWKEY LABS — Game Development Portfolio": [
+  "LOWKEY LABS — Портфолио разработчика игр",
+  "LOWKEY LABS — 游戏开发作品集"
+ ],
+ "Main navigation": [
+  "Главное меню",
+  "主导航"
+ ],
+ "Home": [
+  "Главная",
+  "首页"
+ ],
+ "Games": [
+  "Игры",
+  "游戏"
+ ],
+ "AI Experiments": [
+  "Опыты с ИИ",
+  "AI 实验"
+ ],
+ "Devlog": [
+  "Дневник",
+  "开发日志"
+ ],
+ "About": [
+  "О проекте",
+  "关于"
+ ],
+ "Dark theme": [
+  "Тёмная тема",
+  "深色模式"
+ ],
+ "Switch to dark theme": [
+  "Включить тёмную тему",
+  "切换至深色模式"
+ ],
+ "Settings": [
+  "Настройки",
+  "设置"
+ ],
+ "New Year theme": [
+  "Новогодняя тема",
+  "新年主题"
+ ],
+ "Auto": [
+  "Авто",
+  "自动"
+ ],
+ "On": [
+  "Вкл.",
+  "开启"
+ ],
+ "Off": [
+  "Выкл.",
+  "关闭"
+ ],
+ "Game development portfolio": [
+  "Портфолио разработчика игр",
+  "游戏开发作品集"
+ ],
+ "Small games.": [
+  "Маленькие игры.",
+  "小小的游戏。"
+ ],
+ "Big systems.": [
+  "Большие системы.",
+  "复杂的系统。"
+ ],
+ "An independent development portfolio exploring game mechanics, intelligent agents, physics, and simulations — one experiment at a time.": [
+  "Здесь я исследую игровые механики, поведение ботов и физику. В каждом проекте проверяю новую идею.",
+  "我通过一个个独立项目，探索游戏机制、智能体、物理与模拟。"
+ ],
+ "Explore projects ↓": [
+  "К проектам ↓",
+  "浏览项目 ↓"
+ ],
+ "Abstract orbital illustration": [
+  "Иллюстрация с орбитами",
+  "轨道示意图"
+ ],
+ "PORTFOLIO / LIVE": [
+  "ПОРТФОЛИО / ОНЛАЙН",
+  "作品集 / 已上线"
+ ],
+ "BUILD • TEST • ITERATE": [
+  "СОЗДАВАТЬ • ПРОВЕРЯТЬ • УЛУЧШАТЬ",
+  "构建 • 测试 • 迭代"
+ ],
+ "EST. 2026": [
+  "С 2026 ГОДА",
+  "始于 2026 年"
+ ],
+ "Game projects": [
+  "Игровые проекты",
+  "游戏项目"
+ ],
+ "AI experiments": [
+  "Опыты с ИИ",
+  "AI 实验"
+ ],
+ "Playable demos": [
+  "Доступные демо",
+  "可试玩演示"
+ ],
+ "Projects": [
+  "Проекты",
+  "作品"
+ ],
+ "Play seven browser games, from tuning a territory bot to solving sliding puzzles.": [
+  "Семь игр прямо в браузере. Настрой бота для захвата территории или реши головоломку в несколько ходов.",
+  "七款浏览器游戏等你来玩。你可以调整机器人的领地争夺策略，也可以挑战滑块谜题。"
+ ],
+ "Microstate city on the banks of Willow River": [
+  "Город на берегу реки Уиллоу в Microstate",
+  "Microstate 中柳河畔的城市"
+ ],
+ "Gameplay screenshot": [
+  "Кадр из игры",
+  "游戏截图"
+ ],
+ "Simulation / Economy": [
+  "Симулятор / Экономика",
+  "模拟 / 经济"
+ ],
+ "Playable": [
+  "Можно играть",
+  "可试玩"
+ ],
+ "Take office in a riverside city. Balance the books, build neighbourhoods and win over five groups of voters before election day.": [
+  "Возглавь город на берегу реки. Планируй бюджет, строй кварталы и заручись поддержкой пяти групп избирателей до выборов.",
+  "出任河畔城市的市长。平衡收支、建设街区，在选举前赢得五类选民的支持。"
+ ],
+ "Technical details": [
+  "Как устроена игра",
+  "技术细节"
+ ],
+ "Seeded regions, connected road networks, 50-person cohorts, service coverage and monthly financial projections.": [
+  "Генерация карт по коду, проверка связности дорог, группы по 50 жителей, зоны обслуживания и прогноз бюджета на месяц.",
+  "按种子生成地图，检查路网连通性，以每 50 人为一组模拟居民，计算公共服务覆盖范围并预测每月收支。"
+ ],
+ "Explore simulation tests": [
+  "Посмотреть тесты симуляции",
+  "查看模拟测试"
+ ],
+ "AI / Strategy": [
+  "ИИ / Стратегия",
+  "AI / 策略"
+ ],
+ "Tune a territory bot, challenge a neural network and compare strategies across 24 mirrored matches.": [
+  "Настрой бота для захвата территории, брось вызов нейросети и сравни стратегии в 24 матчах со сменой сторон.",
+  "调整领地争夺机器人的策略，挑战神经网络，在 24 场交换起始位置的对局中比较表现。"
+ ],
+ "Shortest-path routing, simultaneous moves, six weighted features and an evolved 6–5–1 network. Review each turn with the replay slider.": [
+  "Поиск кратчайшего пути, одновременные ходы, шесть признаков с разными весами и нейросеть 6–5–1, обученная эволюционным методом. Ползунок повтора позволяет изучить каждый ход.",
+  "采用最短路径规划、同时行动、六项加权特征和通过进化训练的 6–5–1 神经网络。拖动回放滑块即可逐步复盘。"
+ ],
+ "View source": [
+  "Исходный код",
+  "查看源码"
+ ],
+ "Logic / Puzzle": [
+  "Логика / Головоломка",
+  "逻辑 / 解谜"
+ ],
+ "One swipe moves every piece. Lock matching symbols in place across 30 puzzles or generate a board from a seed.": [
+  "Один свайп сдвигает все фишки. Совмести одинаковые символы на 30 уровнях или создай поле по коду.",
+  "滑动一次，所有棋子一起移动。让相同符号对齐并锁定，挑战 30 道谜题或用种子生成棋盘。"
+ ],
+ "Breadth-first search checks each puzzle and finds shortest routes for hints. Undo moves or replay a board to improve your score.": [
+  "Поиск в ширину проверяет решаемость и находит кратчайший путь для подсказок. Отменяй ходы или проходи уровень заново, чтобы улучшить результат.",
+  "广度优先搜索验证谜题是否可解，并为提示找到最短路径。你可以撤销操作或重玩关卡来提高成绩。"
+ ],
+ "Story / Puzzle": [
+  "Сюжет / Головоломка",
+  "剧情 / 解谜"
+ ],
+ "Take the passenger seat in six fictional airport interviews. Read your travel notes and adapt to a last-minute flight change.": [
+  "Тебя ждут шесть вымышленных бесед в аэропорту. Изучи документы пассажира и будь готов к внезапной смене рейса.",
+  "以旅客身份参与六场虚构的机场问答。查看行程资料，应对临时航班变更。"
+ ],
+ "Original pixel art, English and Russian dialogue, three difficulty levels and local checkpoints.": [
+  "Авторская пиксельная графика, диалоги на английском и русском, три уровня сложности и локальные сохранения.",
+  "原创像素画、英语和俄语对话、三档难度及本地存档。"
+ ],
+ "Actual Triad Chess gameplay on a circular board with three coloured kingdoms and ability die": [
+  "Круглая доска Triad Chess с тремя королевствами и кубиком способностей",
+  "Triad Chess 圆形棋盘上的三个王国和技能骰子"
+ ],
+ "Strategy / Board": [
+  "Стратегия / Настольная",
+  "策略 / 桌游"
+ ],
+ "Three kingdoms, one circular board. Choose your colour and outplay two computer opponents using six optional dice abilities.": [
+  "Три королевства на круглой доске. Выбери цвет и обыграй двух ботов. По желанию можно включить шесть способностей, которые выпадают на кубике.",
+  "三个王国共用一张圆形棋盘。选择阵营，击败两名电脑对手。还可以开启六种由骰子决定的技能。"
+ ],
+ "168 cells, 48 pieces, legal move generation, checkmate, six powers, three AI levels, local saves and 15 passing engine tests.": [
+  "168 клеток, 48 фигур, расчёт допустимых ходов и проверка мата. Шесть способностей, три уровня ИИ и локальные сохранения. Пройдено 15 тестов движка.",
+  "168 个格子、48 枚棋子，支持合法走法生成、将死判定、六种技能、三档 AI 难度及本地存档。已通过 15 项引擎测试。"
+ ],
+ "View source and documentation": [
+  "Код и документация",
+  "查看源码和文档"
+ ],
+ "Actual Overhead gameplay: abstract simulation agents contesting a relay on the Switchyard arena": [
+  "Команды борются за контрольную точку на арене Switchyard в Overhead",
+  "Overhead 中两队在 Switchyard 地图争夺中继站"
+ ],
+ "Tactical / Top-down": [
+  "Тактика / Вид сверху",
+  "战术 / 俯视角"
+ ],
+ "Real-time arena strategy with three selectable fighters, active abilities, autonomous teammates, relay objectives and three arenas.": [
+  "Командные бои в реальном времени на трёх аренах. Выбери одного из трёх бойцов, используй способности и захватывай точки вместе с ботами.",
+  "在三张地图上进行实时团队对战。从三名角色中选择一名，使用主动技能，与自主行动的队友一起占领中继站。"
+ ],
+ "60 Hz simulation, A* routing, team-aware barrier collisions, three fighters, shield regeneration and 24 automated engine tests.": [
+  "Симуляция с частотой 60 Гц, поиск пути A*, баррикады с учётом команды, три бойца и восстановление щитов. 24 автоматических теста движка.",
+  "60 Hz 模拟、A* 寻路、按阵营判定的屏障碰撞、三名角色和护盾恢复。包含 24 项自动化引擎测试。"
+ ],
+ "Actual Collision gameplay: green and amber strikers around three white cores on the Baseline arena": [
+  "Зелёный и оранжевый диски и три белых ядра на арене Baseline в Collision",
+  "Collision 的 Baseline 场地上，绿色和橙色圆盘围绕三枚白色核心"
+ ],
+ "Physics / Arcade": [
+  "Физика / Аркада",
+  "物理 / 街机"
+ ],
+ "Outplay a physics-driven opponent in an original turn-based disk arcade. Three arenas, solo AI, local duel and practice.": [
+  "Пошаговая аркада с дисками и соперником, который просчитывает столкновения. Три арены, игра с ботом, дуэль на одном устройстве и тренировка.",
+  "回合制圆盘街机游戏，对手会预测碰撞结果。可在三张地图上挑战 AI、同屏对战或练习。"
+ ],
+ "120 Hz deterministic physics, circle impulses, friction, a simulation-based AI and 12 automated engine tests.": [
+  "Воспроизводимая физика с частотой 120 Гц, импульсы при столкновениях, трение и бот, который моделирует ходы. 12 автоматических тестов движка.",
+  "120 Hz 确定性物理模拟，计算圆盘碰撞冲量和摩擦力，AI 通过模拟选择行动。包含 12 项自动化引擎测试。"
+ ],
+ "Research through prototypes": [
+  "Исследования на прототипах",
+  "原型研究"
+ ],
+ "Small, inspectable implementations of algorithms used in games.": [
+  "Небольшие демонстрации игровых алгоритмов. Можно запустить и посмотреть, как они устроены.",
+  "通过小型交互演示，了解游戏算法的工作原理。"
+ ],
+ "Interactive demo": [
+  "Интерактивное демо",
+  "交互演示"
+ ],
+ "Pathfinding Visualizer": [
+  "Поиск пути",
+  "寻路可视化"
+ ],
+ "Compare BFS, DFS, Dijkstra and A* on the same board. Click any empty cell to toggle an obstacle, choose an algorithm, then run the search.": [
+  "Сравни BFS, DFS, алгоритм Дейкстры и A* на одном поле. Нажми на свободную клетку, чтобы поставить стену, и ещё раз, чтобы убрать. Выбери алгоритм и запусти поиск.",
+  "在同一张地图上比较 BFS、DFS、迪杰斯特拉算法和 A*。点击空格放置墙壁，再次点击即可移除。选择算法后开始搜索。"
+ ],
+ "All moves have equal cost. BFS, Dijkstra and A* find a shortest path when one exists; DFS demonstrates depth-first exploration without guaranteeing an optimal path.": [
+  "Цена каждого шага одинакова. BFS, алгоритм Дейкстры и A* находят кратчайший путь, если он существует. Поиск в глубину (DFS) может выбрать более длинный маршрут.",
+  "每步代价相同。只要存在路径，BFS、迪杰斯特拉算法和 A* 都能找到最短路径。深度优先搜索（DFS）找到的路径可能更长。"
+ ],
+ "Algorithm": [
+  "Алгоритм",
+  "算法"
+ ],
+ "Dijkstra": [
+  "Дейкстра",
+  "迪杰斯特拉"
+ ],
+ "Run search": [
+  "Найти путь",
+  "开始搜索"
+ ],
+ "Clear walls": [
+  "Убрать стены",
+  "清除墙壁"
+ ],
+ "Reset board": [
+  "Сбросить поле",
+  "重置地图"
+ ],
+ "Ready to search.": [
+  "Всё готово к поиску.",
+  "可以开始搜索了。"
+ ],
+ "Pathfinding grid": [
+  "Поле поиска пути",
+  "寻路网格"
+ ],
+ "Start": [
+  "Старт",
+  "起点"
+ ],
+ "Goal": [
+  "Цель",
+  "终点"
+ ],
+ "Wall": [
+  "Стена",
+  "墙壁"
+ ],
+ "Visited": [
+  "Проверено",
+  "已访问"
+ ],
+ "Path": [
+  "Путь",
+  "路径"
+ ],
+ "Planned": [
+  "В планах",
+  "计划中"
+ ],
+ "AI Chess Bot": [
+  "Шахматный бот",
+  "国际象棋 AI"
+ ],
+ "Search trees, position evaluation, and difficulty levels.": [
+  "Деревья поиска, оценка позиции и уровни сложности.",
+  "搜索树、局面评估和难度设置。"
+ ],
+ "Neural Network Playground": [
+  "Лаборатория нейросетей",
+  "神经网络实验室"
+ ],
+ "A visual environment for understanding small neural networks.": [
+  "Наглядная среда для изучения небольших нейронных сетей.",
+  "通过可视化操作了解小型神经网络。"
+ ],
+ "Adaptive Game AI": [
+  "Адаптивный игровой ИИ",
+  "自适应游戏 AI"
+ ],
+ "Explore how game agents can adjust to changing player behaviour.": [
+  "Как боты подстраиваются под изменения в поведении игрока.",
+  "探索游戏智能体如何适应玩家行为的变化。"
+ ],
+ "Development journal": [
+  "Ход разработки",
+  "开发记录"
+ ],
+ "Five city challenges and an open sandbox. Follow local voting trends and see how neighbourhood services shape election results.": [
+  "Пять городских сценариев и свободный режим. Следи за настроением избирателей и изучай, как работа городских служб влияет на выборы.",
+  "五项城市挑战和自由沙盒模式。观察选民支持率的变化，了解社区服务如何影响选举。"
+ ],
+ "Play the game →": [
+  "Играть →",
+  "开始游戏 →"
+ ],
+ "Three arenas, four opponents and a strategy editor. The neural opponent evolved over 22 generations.": [
+  "Три арены, четыре соперника и редактор стратегии. Нейросетевой соперник прошёл 22 поколения отбора.",
+  "三张地图、四名对手和策略编辑器。神经网络对手经过了 22 代进化训练。"
+ ],
+ "Portfolio · theme preferences": [
+  "Портфолио · выбор темы",
+  "作品集 · 主题设置"
+ ],
+ "Light and dark themes follow system settings until you choose a theme. Your choice is saved locally.": [
+  "По умолчанию сайт использует системную тему. Выбранная вручную тема сохраняется в браузере.",
+  "默认跟随系统的浅色或深色模式。手动选择的主题会保存在浏览器中。"
+ ],
+ "30 puzzles, five difficulty tiers and a generator with a shortest-path solver. Tested 30 campaign boards and 250 generated layouts.": [
+  "30 головоломок, пять уровней сложности и генератор с поиском кратчайшего решения. Проверены 30 уровней кампании и 250 сгенерированных полей.",
+  "30 道谜题、五档难度和带最短路径求解器的生成器。已测试 30 个主线关卡和 250 张生成地图。"
+ ],
+ "Six routes, randomized travel details and 18 collectible stamps. Switch languages without losing your place.": [
+  "Шесть маршрутов, случайные детали поездки и 18 коллекционных штампов. При смене языка прогресс сохраняется.",
+  "六条路线、随机行程细节和 18 枚可收集的印章。切换语言会保留进度。"
+ ],
+ "Published circular chess for three kingdoms with six optional dice abilities, three computer difficulty levels, save restoration and 15 passing engine tests.": [
+  "Вышли круговые шахматы для трёх королевств. Шесть отключаемых способностей, три уровня сложности ботов и восстановление партии. Пройдено 15 тестов.",
+  "三方圆形国际象棋上线。支持六种可选技能、三档电脑难度和存档恢复。已通过 15 项测试。"
+ ],
+ "Overhead · team barrier patch": [
+  "Overhead · исправление баррикад",
+  "Overhead · 屏障修复"
+ ],
+ "Friendly pulses pass through friendly walls; hostile walls still block them. Added post-match fighter selection. 24 passing engine tests.": [
+  "Выстрелы проходят сквозь союзные стены. Вражеские стены по-прежнему блокируют огонь. После матча можно сменить бойца. Пройдено 24 теста.",
+  "子弹可以穿过己方屏障，敌方屏障仍会阻挡射击。对局结束后可以更换角色。已通过 24 项测试。"
+ ],
+ "Published a real-time simulation arena with autonomous teams, A* navigation, capture relays, three modes, three arenas and 13 passing engine tests.": [
+  "Командные бои в реальном времени с ботами, навигацией A* и захватом точек. Три режима, три арены и 13 пройденных тестов.",
+  "实时团队对战上线，包含自主行动的队伍、A* 寻路和据点争夺。支持三种模式和三张地图，已通过 13 项测试。"
+ ],
+ "Published an original physics arcade with three arenas, search-based AI, local multiplayer, practice, synthesized audio and 12 passing engine tests.": [
+  "Физическая аркада с тремя аренами, ботом с поиском ходов, локальными дуэлями, тренировкой и синтезированным звуком. Пройдено 12 тестов.",
+  "物理街机游戏上线，包含三张地图、基于搜索的 AI、本地对战、练习模式和合成音效。已通过 12 项测试。"
+ ],
+ "Portfolio foundation · v0.1": [
+  "Основа портфолио · v0.1",
+  "作品集初版 · v0.1"
+ ],
+ "Established the public project hub, documented six concepts, and added a playable pathfinding experiment. The game prototypes are not released yet.": [
+  "Запустил сайт, описал шесть идей для игр и добавил интерактивный поиск пути. На тот момент игры ещё не вышли.",
+  "网站上线，记录了六个游戏构想，并加入可交互的寻路实验。当时游戏原型尚未发布。"
+ ],
+ "Learn by building.": [
+  "Учусь на практике.",
+  "在实践中学习。"
+ ],
+ "LOWKEY LABS is a personal learning project in game design and software engineering. The focus is moving from ideas to testable prototypes and documenting what works, what does not, and why.": [
+  "LOWKEY LABS — мой учебный проект по геймдизайну и программированию. Здесь я превращаю идеи в работающие прототипы и рассказываю, что получилось, что пришлось изменить и почему.",
+  "LOWKEY LABS 是我学习游戏设计与软件工程的个人项目。我把想法做成可以测试的原型，记录哪些方法有效、哪些需要调整，以及背后的原因。"
+ ],
+ "Browser-first projects and accessible demos": [
+  "Браузерные проекты и открытые демоверсии",
+  "浏览器项目与开放试玩"
+ ],
+ "Readable source code, testing and reproducible experiments": [
+  "Понятный код, тесты и воспроизводимые эксперименты",
+  "清晰的源码、测试和可复现的实验"
+ ],
+ "Transparent development notes, including AI-assisted work": [
+  "Открытые заметки о разработке, включая работу с ИИ",
+  "公开记录开发过程，包括 AI 辅助完成的工作"
+ ],
+ "Source repository ↗": [
+  "Репозиторий ↗",
+  "源码仓库 ↗"
+ ],
+ "Play Neural Arena →": [
+  "Играть в Neural Arena →",
+  "开始游戏 · Neural Arena →"
+ ],
+ "Play Microstate": [
+  "Играть в Microstate",
+  "开始游戏 · Microstate"
+ ],
+ "Play Microstate →": [
+  "Играть в Microstate →",
+  "开始游戏 · Microstate →"
+ ],
+ "Play Neural Arena": [
+  "Играть в Neural Arena",
+  "开始游戏 · Neural Arena"
+ ],
+ "Play Gridlock": [
+  "Играть в Gridlock",
+  "开始游戏 · Gridlock"
+ ],
+ "Play Gridlock →": [
+  "Играть в Gridlock →",
+  "开始游戏 · Gridlock →"
+ ],
+ "Play Arrivals →": [
+  "Играть в Arrivals →",
+  "开始游戏 · Arrivals →"
+ ],
+ "Play Triad Chess": [
+  "Играть в Triad Chess",
+  "开始游戏 · Triad Chess"
+ ],
+ "Play Triad Chess →": [
+  "Играть в Triad Chess →",
+  "开始游戏 · Triad Chess →"
+ ],
+ "Play Overhead": [
+  "Играть в Overhead",
+  "开始游戏 · Overhead"
+ ],
+ "Play Overhead →": [
+  "Играть в Overhead →",
+  "开始游戏 · Overhead →"
+ ],
+ "Play Collision": [
+  "Играть в Collision",
+  "开始游戏 · Collision"
+ ],
+ "Play Collision →": [
+  "Играть в Collision →",
+  "开始游戏 · Collision →"
+ ],
+ "28 DEC 2026": [
+  "28 ДЕК 2026",
+  "2026年12月28日"
+ ],
+ "Microstate · playable release": [
+  "Microstate · релиз",
+  "Microstate · 正式上线"
+ ],
+ "26 DEC 2026": [
+  "26 ДЕК 2026",
+  "2026年12月26日"
+ ],
+ "Neural Arena · playable release": [
+  "Neural Arena · релиз",
+  "Neural Arena · 正式上线"
+ ],
+ "25 DEC 2026": [
+  "25 ДЕК 2026",
+  "2026年12月25日"
+ ],
+ "Gridlock · playable release": [
+  "Gridlock · релиз",
+  "Gridlock · 正式上线"
+ ],
+ "Arrivals · playable release": [
+  "Arrivals · релиз",
+  "Arrivals · 正式上线"
+ ],
+ "24 DEC 2026": [
+  "24 ДЕК 2026",
+  "2026年12月24日"
+ ],
+ "Triad Chess · playable release": [
+  "Triad Chess · релиз",
+  "Triad Chess · 正式上线"
+ ],
+ "23 DEC 2026": [
+  "23 ДЕК 2026",
+  "2026年12月23日"
+ ],
+ "Overhead · playable release": [
+  "Overhead · релиз",
+  "Overhead · 正式上线"
+ ],
+ "Collision · playable release": [
+  "Collision · релиз",
+  "Collision · 正式上线"
+ ],
+ "LOWKEY LABS — game concepts, browser experiments, and development notes.": [
+  "LOWKEY LABS — игры, браузерные эксперименты и дневник разработки.",
+  "LOWKEY LABS — 游戏创意、浏览器实验和开发日志。"
+ ],
+ "Close settings": [
+  "Закрыть настройки",
+  "关闭设置"
+ ],
+ "Language": [
+  "Язык",
+  "语言"
+ ],
+ "Appearance": [
+  "Тема сайта",
+  "外观"
+ ],
+ "System": [
+  "Система",
+  "跟随系统"
+ ],
+ "Light": [
+  "Светлая",
+  "浅色"
+ ],
+ "Dark": [
+  "Тёмная",
+  "深色"
+ ],
+ "Switch to light theme": [
+  "Включить светлую тему",
+  "切换至浅色模式"
+ ],
+ "Snowy mountain cabin and a decorated fir tree": [
+  "Домик в заснеженных горах и нарядная ель",
+  "雪山小屋和装饰一新的新年树"
+ ],
+ "Dec 28 – Jan 31 · ": [
+  "28 дек. — 31 янв. · ",
+  "12月28日到1月31日 · "
+ ],
+ "Active": [
+  "Включена",
+  "已开启"
+ ],
+ "Inactive": [
+  "Выключена",
+  "已关闭"
+ ],
+ "On year-round": [
+  "Включена круглый год",
+  "全年开启"
+ ],
+ "Off year-round": [
+  "Выключена круглый год",
+  "全年关闭"
+ ]
+}))
+function tr(text){return dictionary.get(text)?.[languages.indexOf(locale)-1]??text}
+document.addEventListener('DOMContentLoaded',()=>{
+ const nodes=[],attrs=[],walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT)
+ while(walk.nextNode()){
+   const node=walk.currentNode,raw=node.data
+   if(node.parentElement.closest('script,style,#result,#season-status'))continue
+   if(dictionary.has(raw.trim()))nodes.push([node,raw])
+ }
+ for(const el of document.querySelectorAll('[aria-label],[title],[alt],meta[name="description"]')){
+   if(el.matches('#theme-toggle,.hero-art,.cell'))continue
+   for(const name of ['aria-label','title','alt','content']){
+     const raw=el.getAttribute(name)
+     if(dictionary.has(raw))attrs.push([el,name,raw])
+   }
+ }
+ const title=document.title
+ function translate(value){
+   locale=preferred(value)
+   document.documentElement.lang=locale
+   document.title=tr(title)
+   for(const [node,raw] of nodes)node.data=raw.replace(raw.trim(),tr(raw.trim()))
+   for(const [el,name,raw] of attrs)el.setAttribute(name,tr(raw))
+   for(const input of document.querySelectorAll('[name=language]'))input.checked=input.value===locale
+   document.dispatchEvent(new Event('localechange'))
+ }
+ document.querySelector('#settings').addEventListener('change',e=>{
+   if(e.target.name!=='language')return
+   translate(e.target.value)
+   try{localStorage.setItem(localeKey,locale)}catch{}
+ })
+ addEventListener('storage',e=>{if(e.key===localeKey||e.key===null)translate(e.newValue)})
+ translate(locale)
+})
+;
+
 (() => {
   const key = 'lowkey-labs-theme';
   const system = matchMedia('(prefers-color-scheme: dark)');
@@ -21,10 +643,19 @@
     const button = document.getElementById('theme-toggle');
     if (button) {
       button.setAttribute('aria-pressed', String(theme === 'dark'));
-      button.title = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+      button.title = tr(theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+      button.setAttribute('aria-label',tr('Dark theme'));
+      document.querySelectorAll('[name=appearance]').forEach(el=>el.checked=el.value===(choice||'system'));
     }
   };
   sync();
+  document.addEventListener('localechange',sync);
+  document.addEventListener('change',e=>{
+    if(e.target.name!=='appearance')return;
+    choice=e.target.value==='system'?null:e.target.value;
+    try{if(choice)localStorage.setItem(key,choice);else localStorage.removeItem(key)}catch{}
+    sync();
+  });
   system.addEventListener('change', sync);
   addEventListener('storage', event => {
     if (event.key === key || event.key === null) {
@@ -218,8 +849,8 @@ nav{gap:14px;order:3;width:100%;overflow-x:auto}
    const status=document.getElementById('season-status')
    if(status){
      document.querySelectorAll('[name="season"]').forEach(input=>input.checked=input.value===pref)
-     status.textContent=pref==='auto'?'Dec 28 – Jan 31 · '+(enabled?'Active':'Inactive'):enabled?'On year-round':'Off year-round'
-     document.querySelector('.hero-art').ariaLabel=enabled?'Snowy mountain cabin and a decorated fir tree':'Abstract orbital illustration'
+     status.textContent=pref==='auto'?tr('Dec 28 – Jan 31 · ')+tr(enabled?'Active':'Inactive'):tr(enabled?'On year-round':'Off year-round')
+     document.querySelector('.hero-art').ariaLabel=tr(enabled?'Snowy mountain cabin and a decorated fir tree':'Abstract orbital illustration')
      document.dispatchEvent(new Event('winterchange'))
    }
    clearTimeout(timer)
@@ -228,11 +859,13 @@ nav{gap:14px;order:3;width:100%;overflow-x:auto}
  }
  apply()
  addEventListener('storage',e=>{if(e.key===key||e.key===null){pref=valid(e.newValue);apply()}})
- addEventListener('pageshow',apply)
+ addEventListener('pageshow',apply);document.addEventListener('localechange',apply)
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)apply()})
  document.addEventListener('DOMContentLoaded',()=>{
    const menu=document.getElementById('settings')
+   menu.querySelector('.dismiss').onclick=()=>{menu.open=false;menu.querySelector('summary').focus()}
    menu.addEventListener('change',e=>{
+     if(e.target.name!=='season')return
      pref=valid(e.target.value)
      try{localStorage.setItem(key,pref)}catch{}
      apply()
@@ -247,18 +880,44 @@ nav{gap:14px;order:3;width:100%;overflow-x:auto}
 <style>
 #settings{margin:0;padding:0;border:0}
 .nav-actions{position:relative}
-#settings summary{list-style:none;font:23px/1 system-ui}
+.nav-actions svg{display:block}.nav-actions .theme-toggle,#settings .dismiss{display:flex;align-items:center;justify-content:center;padding:0}#settings summary{list-style:none;font:23px/1 system-ui}
 #settings summary::-webkit-details-marker{display:none}
 #settings[open] summary{background:var(--soft)}
-#settings fieldset{position:absolute;right:0;top:calc(100% + 12px);z-index:2;width:min(284px,calc(100vw - 28px));margin:0;padding:17px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 46px #010d2029}
-#settings legend{float:left;font-size:16px;font-weight:750;margin-bottom:10px;padding:0}
-#settings .modes{display:flex;clear:both;gap:4px}
-.modes label{flex:1;position:relative;cursor:pointer}
+#settings .preferences{position:absolute;right:0;top:calc(100% + 12px);z-index:3;width:min(374px,calc(100vw - 40px));max-height:calc(100vh - 88px);max-height:calc(100dvh - 88px);overflow:auto;overscroll-behavior:contain;padding:22px 24px 24px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 54px #07162230}
+#settings .pref-title{display:flex;justify-content:space-between;align-items:center;font-size:22px;line-height:1.3;margin-bottom:16px}
+#settings .dismiss{width:40px;height:40px;cursor:pointer;background:var(--soft);border:none;color:var(--ink);border-radius:50%;font:24px/1 system-ui}
+#settings fieldset{border:0;padding:0;margin:0;min-width:0}
+#settings fieldset+fieldset{border-top:1px solid var(--line);padding-top:20px;margin-top:20px}
+#settings legend{float:left;font-size:17px;font-weight:700;margin:0 0 11px;padding:0}
+#settings .modes{display:flex;clear:both;gap:5px}
+.modes label{flex:1;position:relative;cursor:pointer;min-width:0}
 .modes input{position:absolute;opacity:0}
-.modes span{display:block;text-align:center;background:var(--soft);border-radius:5px;padding:10px 0;font-size:14px;font-weight:650}
+.modes span{display:flex;align-items:center;justify-content:center;text-align:center;background:var(--soft);border-radius:9px;min-height:48px;font-size:16px;line-height:1.35;font-weight:550;padding:6px 2px}
 .modes input:checked+span{background:var(--primary);color:var(--primary-text)}
 .modes input:focus-visible+span,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-#season-status{display:block;color:var(--muted);font-size:13px;margin-top:10px}
+.modes label:hover span{box-shadow:inset 0 0 0 1px var(--muted)}
+#settings .languages{display:grid;gap:2px}
+.languages span{background:transparent;justify-content:space-between;padding:0 14px;font-weight:500}
+.languages input:checked+span{background:var(--soft);color:var(--accent);font-weight:700}
+.languages input:checked+span:after{content:"";width:7px;height:13px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:4px}
+#season-status{display:block;color:var(--muted);font-size:15px;margin-top:12px;line-height:1.5}
+html[lang=ru] .hero h1{font-size:clamp(32px,6.25vw,76px);letter-spacing:-.055em;line-height:1.08}
+html[lang=zh-Hans] :is(h1,h2,h3,.kicker){letter-spacing:normal;line-height:1.23}
+html[lang=zh-Hans] .hero h1{font-size:clamp(38px,7.5vw,90px)}
+html[lang=zh-Hans] body{font-family:system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+.nav nav a{white-space:nowrap}
+.stat,.game,.exp,.lab>*,.hero>*{min-width:0}
+@media(max-width:850px){html[lang=ru] .hero h1{font-size:4.95vw}}
+@media(max-width:590px){
+#settings .preferences{width:calc(100vw - 28px);padding:16px 18px 22px;top:calc(100% + 8px)}
+html[lang=ru] .hero h1{font-size:9.8vw}
+html[lang=zh-Hans] .hero h1{font-size:13vw}
+.nav nav a{font-size:14px}.nav nav{padding:3px 0;gap:18px}
+.stat span{font-size:13px;line-height:1.4;display:block;overflow-wrap:anywhere}
+.hero h1{font-size:min(64px,15vw)}
+footer .wrap{flex-wrap:wrap}
+}
+@media(max-width:370px){#settings .preferences{padding:14px}#settings .appearance{flex-wrap:wrap}#settings .appearance label:first-child{flex-basis:100%}}
 @media(max-width:960px){.nav{flex-wrap:wrap;padding:10px 0;gap:10px}nav{order:3;width:100%;overflow:auto}html{scroll-padding-top:124px}}
 @media(max-width:410px){.nav-actions{gap:4px}.nav-actions .theme-toggle{width:38px}.brand{gap:5px}.nav .repo{padding:7px 4px}}
 @media(max-width:355px){.nav .brand{font-size:10px}.nav .mark{display:none}}
@@ -278,7 +937,7 @@ html[data-winter][data-theme="dark"]{--paper:#091522;--ink:#f2f8ff;--surface:#11
 </style>
 </head>
 <body>
-<header><div class="wrap nav"><a class="brand" href="#home"><span class="mark" aria-hidden="true">L</span>LOWKEY LABS</a><nav aria-label="Main navigation"><a href="#home">Home</a><a href="#games">Games</a><a href="#experiments">AI Experiments</a><a href="#devlog">Devlog</a><a href="#about">About</a></nav><div class="nav-actions"><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false" title="Switch to dark theme"><span class="moon" aria-hidden="true">☾</span><span class="sun" aria-hidden="true">☀</span></button><details id="settings"><summary class="theme-toggle" aria-label="Settings" title="Settings">⚙︎</summary><fieldset><legend>New Year theme</legend><div class="modes"><label><input type="radio" name="season" value="auto"><span>Auto</span></label><label><input type="radio" name="season" value="on"><span>On</span></label><label><input type="radio" name="season" value="off"><span>Off</span></label></div><small id="season-status" aria-live="polite"></small></fieldset></details><a class="repo" href="https://github.com/345763457/lowkey-labs">GitHub ↗</a></div></div><div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></header>
+<header><div class="wrap nav"><a class="brand" href="#home"><span class="mark" aria-hidden="true">L</span>LOWKEY LABS</a><nav aria-label="Main navigation"><a href="#home">Home</a><a href="#games">Games</a><a href="#experiments">AI Experiments</a><a href="#devlog">Devlog</a><a href="#about">About</a></nav><div class="nav-actions"><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false" title="Switch to dark theme"><span class="moon" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/></svg></span><span class="sun" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></span></button><details id="settings"><summary class="theme-toggle" aria-label="Settings" title="Settings"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.7 2 .9 2.4-1.3 2 3.4-2 1.9v4.8l2 1.9-2 3.4-2.4-1.3-2 .9L14 22h-4l-.6-2.7-2-.9L5 19.7l-2-3.4 2-1.9V9.6L3 7.7l2-3.4 2.4 1.3 2-.9Z"/><circle cx="12" cy="12" r="3.4"/></svg></summary><div class="preferences"><div class="pref-title"><strong>Settings</strong><button type="button" class="dismiss" aria-label="Close settings"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><fieldset><legend>Language</legend><div class="modes languages"><label><input type="radio" name="language" value="en"><span lang="en">English</span></label><label><input type="radio" name="language" value="ru"><span lang="ru">Русский</span></label><label><input type="radio" name="language" value="zh-Hans"><span lang="zh-Hans">简体中文</span></label></div></fieldset><fieldset><legend>Appearance</legend><div class="modes appearance"><label><input type="radio" name="appearance" value="system"><span >System</span></label><label><input type="radio" name="appearance" value="light"><span >Light</span></label><label><input type="radio" name="appearance" value="dark"><span >Dark</span></label></div></fieldset><fieldset><legend>New Year theme</legend><div class="modes"><label><input type="radio" name="season" value="auto"><span>Auto</span></label><label><input type="radio" name="season" value="on"><span>On</span></label><label><input type="radio" name="season" value="off"><span>Off</span></label></div><small id="season-status" aria-live="polite"></small></fieldset></div></details><a class="repo" href="https://github.com/345763457/lowkey-labs">GitHub ↗</a></div></div><div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></header>
 <main class="wrap" id="home">
 <section class="hero"><div><p class="kicker">Game development portfolio</p><h1>Small games.<span>Big systems.</span></h1><p class="lead">An independent development portfolio exploring game mechanics, intelligent agents, physics, and simulations — one experiment at a time.</p><div class="actions"><a class="btn" href="neural.html">Play Neural Arena →</a><a class="btn alt" href="#games">Explore projects ↓</a></div></div><div class="hero-art" aria-label="Abstract orbital illustration"><canvas id="snow-art" width="192" height="192" aria-hidden="true"></canvas><div class="art-top"><strong>LOWKEY / LABS</strong><span>PORTFOLIO / LIVE</span></div><div class="orbit"><b>LL</b></div><div class="dot"></div><div class="art-bottom"><span>BUILD • TEST • ITERATE</span><span>EST. 2026</span></div></div></section>
 <div class="stats"><div class="stat"><strong>07</strong><span>Game projects</span></div><div class="stat"><strong>04</strong><span>AI experiments</span></div><div class="stat"><strong>08</strong><span>Playable demos</span></div></div>
@@ -302,12 +961,24 @@ const W=14,H=9,N=W*H,start=4*W+1,goal=4*W+12;
 const grid=document.querySelector('#grid'),result=document.querySelector('#result'),algorithm=document.querySelector('#algorithm');
 let walls=new Set(),visited=new Set(),path=new Set();
 const cells=Array.from({length:N},(_,i)=>{const b=document.createElement('button');b.type='button';b.className='cell';b.addEventListener('click',()=>{if(i===start||i===goal)return;walls.has(i)?walls.delete(i):walls.add(i);clearSearch();render();});grid.append(b);return b;});
-function clearSearch(){visited.clear();path.clear();result.textContent='Ready to search.';}
-function render(){cells.forEach((b,i)=>{const kind=i===start?'start':i===goal?'goal':walls.has(i)?'wall':path.has(i)?'path':visited.has(i)?'visited':'';b.className='cell'+(kind?' '+kind:'');b.setAttribute('aria-label','Row '+(Math.floor(i/W)+1)+', column '+(i%W+1)+(kind?', '+kind:''));b.setAttribute('aria-pressed',String(walls.has(i)));b.disabled=i===start||i===goal;});}
+function report(){
+ const count=visited.size,n=path.size
+ if(!count){result.textContent=tr('Ready to search.');return}
+ result.textContent=locale==='ru'?(n?'Путь найден · Шагов: '+n:'Путь не найден')+' · Проверено клеток: '+count:
+ locale==='zh-Hans'?(n?'已找到路径 · '+n+' 步':'未找到路径')+' · 已访问 '+count+' 格':
+ (n?'Path found · '+n+' moves':'No path found')+' · '+count+' cells explored'
+}
+document.addEventListener('localechange',()=>{report();render()})
+function cellLabel(i,kind){
+ const r=Math.floor(i/W)+1,c=i%W+1
+ return (locale==='ru'?'Строка '+r+', столбец '+c:locale==='zh-Hans'?'第 '+r+' 行，第 '+c+' 列':'Row '+r+', column '+c)+(kind?', '+tr(kind[0].toUpperCase()+kind.slice(1)):'')
+}
+function clearSearch(){visited.clear();path.clear();report();}
+function render(){cells.forEach((b,i)=>{const kind=i===start?'start':i===goal?'goal':walls.has(i)?'wall':path.has(i)?'path':visited.has(i)?'visited':'';b.className='cell'+(kind?' '+kind:'');b.setAttribute('aria-label',cellLabel(i,kind));b.setAttribute('aria-pressed',String(walls.has(i)));b.disabled=i===start||i===goal;});}
 function preset(){walls=new Set([2*W+5,3*W+5,4*W+5,5*W+5,6*W+5,1*W+9,2*W+9,3*W+9,4*W+9,5*W+9]);clearSearch();render();}
 function neighbors(i){const x=i%W,y=Math.floor(i/W),a=[];if(x<W-1)a.push(i+1);if(y<H-1)a.push(i+W);if(x>0)a.push(i-1);if(y>0)a.push(i-W);return a.filter(n=>!walls.has(n));}
 const heuristic=i=>Math.abs(i%W-goal%W)+Math.abs(Math.floor(i/W)-Math.floor(goal/W));
-function search(mode){clearSearch();const open=[start],came=new Map(),dist=new Map([[start,0]]);while(open.length){let current;if(mode==='dfs')current=open.pop();else if(mode==='bfs')current=open.shift();else {open.sort((a,b)=>(dist.get(a)+(mode==='astar'?heuristic(a):0))-(dist.get(b)+(mode==='astar'?heuristic(b):0)));current=open.shift();}if(visited.has(current))continue;visited.add(current);if(current===goal){let steps=0;for(let p=goal;p!==start;p=came.get(p)){path.add(p);steps++;}result.textContent='Path found · '+steps+' moves · '+visited.size+' cells explored';render();return;}for(const n of neighbors(current)){if(visited.has(n))continue;const cost=dist.get(current)+1;if(mode==='dfs'||mode==='bfs'){if(dist.has(n))continue;}else if(cost>=(dist.get(n)??Infinity))continue;dist.set(n,cost);came.set(n,current);if(!open.includes(n))open.push(n);}}result.textContent='No path found · '+visited.size+' cells explored';render();}
+function search(mode){clearSearch();const open=[start],came=new Map(),dist=new Map([[start,0]]);while(open.length){let current;if(mode==='dfs')current=open.pop();else if(mode==='bfs')current=open.shift();else {open.sort((a,b)=>(dist.get(a)+(mode==='astar'?heuristic(a):0))-(dist.get(b)+(mode==='astar'?heuristic(b):0)));current=open.shift();}if(visited.has(current))continue;visited.add(current);if(current===goal){let steps=0;for(let p=goal;p!==start;p=came.get(p)){path.add(p);steps++;}report();render();return;}for(const n of neighbors(current)){if(visited.has(n))continue;const cost=dist.get(current)+1;if(mode==='dfs'||mode==='bfs'){if(dist.has(n))continue;}else if(cost>=(dist.get(n)??Infinity))continue;dist.set(n,cost);came.set(n,current);if(!open.includes(n))open.push(n);}}report();render();}
 document.querySelector('#run').addEventListener('click',()=>search(algorithm.value));document.querySelector('#clear').addEventListener('click',()=>{walls.clear();clearSearch();render();});document.querySelector('#reset').addEventListener('click',preset);algorithm.addEventListener('change',()=>{clearSearch();render();});preset();
 })();
 </script>
